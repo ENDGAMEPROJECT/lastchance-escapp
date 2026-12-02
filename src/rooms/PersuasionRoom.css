@@ -1,0 +1,1036 @@
+/* ============================================================
+   Persuasion Lab (Puzzle 4) — accent: MAGENTA.
+   Drag-and-drop scene: a technique-frame tray (left rail) + a
+   compact 3×2 poster wall of drop zones. Fits the fixed ~1280×560
+   scene with NO scrolling. Subtle layered depth. px/rem only.
+   ============================================================ */
+
+/* ---------- Scene: rail on the left, poster wall on the right ---------- */
+.pl-scene {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 20px;
+  align-items: stretch;
+  position: relative;
+  padding: 6px 4px 4px;
+}
+
+/* ---------- Left rail ---------- */
+.pl-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+/* Letter progress strip. */
+.pl-progress {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.pl-slot {
+  flex: 1;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--dim);
+  background: rgba(4, 8, 20, 0.7);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.pl-slot.lit {
+  color: #ffdaf6;
+  border-color: var(--magenta);
+  box-shadow: var(--glow-magenta);
+  background: rgba(255, 43, 214, 0.12);
+}
+
+/* Technique frame tray. */
+.pl-tray {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(
+      120% 80% at 50% 0%,
+      rgba(255, 43, 214, 0.08),
+      transparent 60%
+    ),
+    var(--panel);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 14px 26px rgba(0, 0, 0, 0.4);
+}
+.pl-tray-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+  color: var(--muted);
+}
+
+.pl-chips {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+
+/* A draggable technique frame — a translucent labelled overlay. */
+.pl-frame-drag {
+  flex: none;
+}
+.pl-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed rgba(255, 43, 214, 0.55);
+  background: rgba(255, 43, 214, 0.1);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+  transition:
+    transform 0.12s,
+    box-shadow 0.2s,
+    border-color 0.2s,
+    background 0.2s;
+}
+.pl-frame-drag:hover .pl-frame {
+  transform: translateY(-2px);
+  border-color: var(--magenta);
+  background: rgba(255, 43, 214, 0.16);
+  box-shadow: var(--glow-magenta);
+}
+.pl-frame-label {
+  font-family: var(--font-retro);
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #ffdaf6;
+}
+/* When the frame is laid over a poster, the label must NOT cover the headline.
+   Pin it as a compact placard at the top edge instead of centring it. */
+.pl-freeframe .pl-frame-label {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  /* Hugs short titles; a longer one (other languages) wraps onto more lines
+     instead of being cut with an ellipsis. */
+  width: max-content;
+  max-width: 90%;
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+  text-align: center;
+  color: #fff;
+  background: rgba(18, 3, 14, 0.85);
+  padding: 2px 7px 3px;
+  border-radius: 5px;
+  white-space: normal;
+  overflow-wrap: break-word; /* a single word longer than the frame still fits */
+  hyphens: auto;
+  pointer-events: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+.pl-frame-note {
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+/* Little bracket corners so a "frame" reads as an overlay to place. */
+.pl-frame-corner {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--magenta);
+  opacity: 0.85;
+}
+.pl-frame-corner.tl {
+  top: 3px;
+  left: 3px;
+  border-right: none;
+  border-bottom: none;
+}
+.pl-frame-corner.tr {
+  top: 3px;
+  right: 3px;
+  border-left: none;
+  border-bottom: none;
+}
+.pl-frame-corner.bl {
+  bottom: 3px;
+  left: 3px;
+  border-right: none;
+  border-top: none;
+}
+.pl-frame-corner.br {
+  bottom: 3px;
+  right: 3px;
+  border-left: none;
+  border-top: none;
+}
+
+.pl-count {
+  text-align: center;
+}
+.pl-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  z-index: 7;
+  text-align: center;
+  min-height: 1.3em;
+  pointer-events: none;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- Poster wall: compact 3 × 2 grid of drop zones ---------- */
+.pl-wall {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 14px;
+  perspective: 1400px;
+}
+
+.pl-poster {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  min-height: 0;
+  padding: 9px 9px 11px;
+  border-radius: var(--radius);
+  border: 2px solid var(--line);
+  background:
+    radial-gradient(
+      120% 90% at 50% 0%,
+      rgba(255, 255, 255, 0.06),
+      transparent 60%
+    ),
+    var(--panel-solid);
+  color: var(--text);
+  overflow: hidden;
+  transition:
+    transform 0.14s,
+    box-shadow 0.2s,
+    border-color 0.2s;
+  font-family: var(--font-ui);
+  box-shadow: 0 16px 28px rgba(0, 0, 0, 0.5);
+}
+
+/* Per-poster neon tint on the border so each ad reads distinct. */
+/* fomo */
+.pl-fomo {
+  border-color: rgba(16, 12, 13, 0.4);
+  background-image: url("/persuasion-lab/fomo.webp");
+  background-size: cover;
+  text-align: center;
+  .pl-poster-head {
+    font-family: var(--font-neogrotesk);
+    font-size: 1.2rem;
+    background: black;
+    color: yellow;
+    padding: 0.3rem 0.3rem;
+  }
+  .pl-poster-sub {
+    font-family: var(--font-neogrotesk);
+
+    font-size: 0.8rem;
+    color: white;
+    padding-top: 0.4rem;
+  }
+}
+.pl-social {
+  border-color: rgba(255, 59, 92, 0.4);
+  background-image: url("/persuasion-lab/social.webp");
+  background-size: cover;
+  text-align: center;
+  .pl-poster-head {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    /* text-shadow: 3px 3px 6px black; */
+    background: transparent;
+    color: rgb(255, 166, 166);
+    padding: 0.4rem 0.4rem;
+  }
+  .pl-poster-sub {
+    font-family: var(--font-serif);
+    letter-spacing: 1;
+    font-size: 0.8rem;
+    color: white;
+    padding-top: 0.1rem;
+  }
+}
+
+.pl-exagg {
+  border-color: rgba(95, 59, 255, 0.4);
+  background-image: url("/persuasion-lab/exagg.webp");
+  background-size: cover;
+  text-align: center;
+  .pl-poster-head {
+    font-family: var(--font-neogrotesk);
+    font-size: 1rem;
+    /* text-shadow: 3px 3px 6px black; */
+    background: transparent;
+    color: rgb(208, 213, 238);
+    padding: 0.5rem 0.5rem;
+  }
+  .pl-poster-sub {
+    font-family: var(--font-neogrotesk);
+    letter-spacing: 1;
+    font-size: 0.8rem;
+    color: white;
+    padding-top: 0.1rem;
+  }
+}
+.pl-influencer {
+   border-color: rgba(95, 59, 255, 0.4);
+  background-image: url("/persuasion-lab/influencer.webp");
+  background-size: cover;
+  text-align: center;
+  .pl-poster-head {
+    font-family: var(--font-script);
+    font-size: 1rem;
+    /* text-shadow: 3px 3px 6px black; */
+    background: transparent;
+    color: rgb(208, 213, 238);
+    padding: 0.5rem 0 0.5rem 0.5rem;
+    /* margin: 1rem -0.6rem 0 0 ;  */
+      width: 70%;
+       align-self: flex-end;
+       /* letter-spacing: 0.1rem; */
+  }
+  .pl-poster-sub {
+    font-family: var(--font-neogrotesk);
+    font-size: 0.8rem;
+    color: white;
+    padding-top: 0.1rem;
+  }
+}
+.pl-emotional {
+  border-color: rgba(95, 59, 255, 0.4);
+  background-image: url("/persuasion-lab/emotional.webp");
+  background-size: cover;
+  text-align: center;
+  .pl-poster-head {
+    font-weight: normal;
+    font-family: var(--font-neogrotesk);
+    font-size: 1rem;
+    /* text-shadow: 3px 3px 6px black; */
+    background: transparent;
+    color: rgb(208, 213, 238);
+    padding: 0.5rem 0.5rem;
+  }
+  .pl-poster-sub {
+    font-family: var(--font-neogrotesk);
+    letter-spacing: 1;
+    font-size: 0.8rem;
+    color: white;
+    padding-top: 0.1rem;
+    font-style: normal
+  }
+}
+.pl-urgency {
+  border-color: rgba(95, 59, 255, 0.4);
+  background-image: url("/persuasion-lab/urgency.webp");
+  background-size: cover;
+  text-align: center;
+  .pl-poster-head {
+    font-weight: bold;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    /* text-shadow: 3px 3px 6px black; */
+    background: transparent;
+    color: rgb(10, 255, 92);
+    padding: 0.5rem 0.5rem;
+  }
+  .pl-poster-sub {
+    font-family: var(--font-display);
+    letter-spacing: 1;
+    font-size: 0.8rem;
+    color: white;
+    padding-top: 0.1rem;
+    font-style: normal
+  }
+}
+.pl-frame {
+  .pl-poster-head {
+    color: rgba(255, 255, 255, 0.0);
+    background-color: rgba(255, 255, 255, 0);
+  }
+  .pl-poster-sub {
+    color: rgba(255, 255, 255, 0);
+    background-color: rgba(255, 255, 255, 0);
+  }
+  .pl-poster-emoji {
+    color: rgba(255, 255, 255, 0);
+    background-color: rgba(255, 255, 255, 0);
+  }
+}
+
+.pl-poster.tint-cyan {
+  border-color: rgba(22, 242, 255, 0.4);
+}
+.pl-poster.tint-amber {
+  border-color: rgba(255, 185, 43, 0.4);
+}
+.pl-poster.tint-purple {
+  border-color: rgba(168, 85, 247, 0.4);
+}
+.pl-poster.tint-magenta {
+  border-color: rgba(255, 43, 214, 0.4);
+}
+.pl-poster.tint-green {
+  border-color: rgba(43, 255, 136, 0.4);
+}
+
+/* Correct placement — locked, letter revealed. */
+.pl-poster.framed {
+  border-color: var(--line);
+  box-shadow: 0 16px 28px rgba(0, 0, 0, 0.5);
+}
+
+/* Wrong placement remains silent and static; no flash or reaction while overlaid. */
+.pl-poster.wrong {
+  border-color: var(--line);
+  box-shadow: 0 16px 28px rgba(0, 0, 0, 0.5);
+  animation: none;
+}
+
+.pl-poster-emoji {
+  font-size: 1.9rem;
+  filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.5));
+}
+.pl-poster-head {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.9rem;
+  line-height: 1.12;
+}
+.pl-poster-sub {
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* A marker ring drawn over the first occurrence of the code letter. The letter
+   itself keeps its normal colour — only the circle is added. */
+.pl-circled {
+  position: relative;
+  display: inline-block;
+}
+.pl-circled::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.25em;
+  height: 1.25em;
+  transform: translate(-50%, -50%) rotate(-7deg);
+  border: 2px solid #ffcf3a;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(255, 207, 58, 0.75);
+  pointer-events: none;
+}
+/* On the wall the poster only carries the circled letter so JS can MEASURE it;
+   its ring stays hidden (no right/wrong feedback). The visible ring is drawn on
+   the frame the player places (see .pl-frame-ring). */
+.pl-posters .pl-circled::after { display: none; }
+
+/* The frame's code-letter ring — JS sets left/top/width/height to the letter's
+   measured spot inside the matching poster, so it's present from the start and
+   lands on the letter when the frame is dropped onto that poster. */
+.pl-frame-ring {
+  position: absolute;
+  transform: translate(-50%, -50%) rotate(-7deg);
+  border: 2px solid #ffcf3a;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(255, 207, 58, 0.75);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* An invisible clone of the poster laid out inside a frame, so the ring lands
+   exactly where the letter sits on the poster. Only the circle shows through —
+   the cloned text is fully transparent. */
+/* Reuses the real .pl-poster + per-poster classes, so its internal layout is
+   IDENTICAL to the poster it targets — the ring therefore lands on the same
+   letter. It's the poster's exact size (164x190) and overlays the frame 1:1,
+   with the image/text/box all forced transparent so only the ring shows. */
+.pl-frame-ghost {
+  position: absolute !important;
+  left: 50%;
+  top: 50%;
+  width: 164px;
+  height: 190px;
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+  pointer-events: none;
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: visible;
+}
+.pl-frame-ghost .pl-poster-head,
+.pl-frame-ghost .pl-poster-sub {
+  color: transparent !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+/* Match the wall poster's FLATTENED sizing (see .pl-posters rules below) so the
+   ghost's text lays out identically and its ring lands on the same letter. */
+.pl-frame-ghost .pl-poster-head { font-size: 0.74rem; line-height: 1.1; }
+.pl-frame-ghost .pl-poster-sub { font-size: 0.62rem; }
+
+/* The translucent labelled frame sitting on top of a matched poster. */
+.pl-frame-overlay {
+  position: absolute;
+  inset: 6px;
+  border: 2px dashed rgba(43, 255, 136, 0.7);
+  border-radius: var(--radius-sm);
+  background: rgba(43, 255, 136, 0.06);
+  pointer-events: none;
+  animation: pl-pop 0.4s ease both;
+}
+.pl-frame-overlay .pl-frame-corner {
+  border-color: var(--green);
+}
+.pl-poster-tag {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #d4ffe6;
+  background: rgba(43, 255, 136, 0.16);
+  border: 1px solid rgba(43, 255, 136, 0.5);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+/* Glowing hidden-letter tile. */
+.pl-letter-tile {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: #ffdaf6;
+  background: rgba(255, 43, 214, 0.18);
+  border: 2px solid var(--magenta);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--glow-magenta);
+  animation: pl-pop 0.4s ease both;
+}
+.pl-letter-tile.small {
+  position: static;
+  width: 34px;
+  height: 40px;
+  font-size: 1.3rem;
+}
+@keyframes pl-pop {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.15);
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Ghost of a frame while dragging keeps its overlay look. */
+.dnd-ghost .pl-frame {
+  box-shadow: var(--glow-magenta);
+}
+
+/* ---------- Password / exit terminal ---------- */
+.pl-terminal-wrap {
+  max-width: 620px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.pl-terminal {
+  border-radius: var(--radius);
+  border: 1px solid var(--magenta);
+  background: var(--panel-solid);
+  box-shadow: var(--glow-magenta);
+  overflow: hidden;
+}
+.pl-term-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  background: rgba(255, 43, 214, 0.1);
+  border-bottom: 1px solid var(--line);
+}
+.pl-term-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--magenta);
+  box-shadow: var(--glow-magenta);
+  margin-bottom: 3px;
+}
+.pl-term-body {
+  padding: 18px 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pl-term-prompt {
+  color: var(--cyan);
+  font-size: 0.9rem;
+}
+
+.pl-term-letters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Input and button stacked in a column: the ">" caret + input on top, the
+   button full-width underneath. Doubled class so it beats global `.row`
+   (display: flex), which is bundled after this file. */
+.pl-term-input.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  button {
+    grid-column: 1 / -1;
+    white-space: nowrap;
+  }
+}
+.pl-term-caret {
+  color: var(--magenta);
+  font-size: 1.1rem;
+}
+
+/* ============================================================
+   Reworked scene: poster wall (LEFT) · free-frame pile (CENTRE)
+   · computer/terminal (RIGHT). Frames drag freely (no gravity).
+   ============================================================ */
+.pl-scene2 {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 4px;
+  perspective: 500px;
+}
+
+/* LEFT — poster wall (2 columns × 3 rows), tilted into the wall's
+   perspective (opposite tilt to the centre frames). */
+.pl-posters {
+  flex: none;
+  width: 730px;
+  display: grid;
+  grid-template-columns: repeat(3, 164px);
+  grid-auto-rows: 190px;
+  gap: 10px;
+  align-content: center;
+  /* nudge the wall a little right and up */
+  align-self: flex-start;
+  /* nudge the wall right, and down a little from the top */
+  margin: 46px 0 0 56px;
+  /* the whole wall tilts as one receding plane */
+  transform: rotateY(10deg);
+  transform-origin: left center;
+}
+/* .pl-posters .pl-poster { padding: 9px 9px 11px; box-shadow: 0 12px 22px rgba(0, 0, 0, 0.5); }
+.pl-posters .pl-poster-emoji { font-size: 1.6rem; }
+.pl-posters .pl-poster-head { font-size: 0.74rem; line-height: 1.1; }
+.pl-posters .pl-poster-sub { font-size: 0.62rem; } 
+.pl-posters .pl-letter-tile { width: 28px; height: 28px; font-size: 1.05rem; bottom: 5px; right: 5px; } */
+
+/* RIGHT — the computer lives inside the persuasion.png scene. An invisible
+   hotspot sits over it; clicking opens the computer screen (below). Position
+   is tuned to the computer in the background art — nudge right/top to fit. */
+.pl-computer-hotspot {
+  position: absolute;
+  right: 168px; /* shifted left by ~50% of its width to sit over the computer */
+  top: 84px;
+  width: 300px;
+  height: 340px;
+  z-index: 6;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start; /* tag rides the top of the area */
+  justify-content: center;
+  padding-top: 10px;
+}
+/* Pulse over the monitor once every technique matches its poster. */
+.pl-computer-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+}
+.pl-computer-hotspot.ready .pl-computer-outline {
+  opacity: 1;
+}
+.pl-computer-outline path {
+  stroke: none;
+  fill: rgba(190, 255, 255, 0.01);
+}
+.pl-computer-hotspot.ready .pl-computer-outline path {
+  animation: pl-computer-pulse 1.8s ease-in-out infinite;
+}
+.pl-computer-hotspot.ready .pl-hotspot-tag {
+  border-color: var(--cyan);
+  box-shadow: var(--glow-cyan);
+}
+@keyframes pl-computer-pulse {
+  0%, 100% { fill: rgba(190, 255, 255, 0.01); filter: drop-shadow(0 0 1px rgba(163, 252, 255, 0.2)); }
+  50% { fill: rgba(220, 255, 255, 0.06); filter: drop-shadow(0 0 3px rgba(163, 252, 255, 0.45)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-computer-hotspot.ready .pl-computer-outline path {
+    animation: none;
+    fill: rgba(190, 255, 255, 0.03);
+    filter: drop-shadow(0 0 2px rgba(163, 252, 255, 0.3));
+  }
+}
+.pl-hotspot-tag {
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(8, 12, 26, 0.86);
+  border: 1px solid var(--magenta);
+  color: #fff;
+  box-shadow: var(--glow-magenta);
+  opacity: 0.9;
+}
+
+/* The computer SCREEN overlay (computer.png), opened by clicking the computer. */
+.pl-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: pl-screen-in 0.22s ease both;
+}
+@keyframes pl-screen-in {
+  from {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+/* Look + size: shared .close-btn (CloseButton). Only its spot here. */
+.pl-screen-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+}
+/* Nudge onto the monitor with top/left (NOT transform) so the wrong-password
+   `shake` animation — which drives transform — doesn't override it and jump. */
+.pl-screen .pl-terminal {
+  position: relative;
+  top: -80px;
+  left: 35px;
+  width: 100%;
+  max-width: 460px;
+  @media (max-width: 1180px) {
+      max-width: 660px;
+  }
+}
+/* The "access denied" banner floats below the terminal so it never grows the
+   box (which would push the whole screen down when a wrong password is tried). */
+.pl-screen .pl-term-body .banner.wrong {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  margin: 0;
+}
+.pl-screen .pl-term-body {
+  padding: 16px;
+  gap: 12px;
+}
+.pl-screen .pl-term-letters {
+  gap: 6px;
+}
+.pl-screen .pl-letter-tile.small {
+  width: 30px;
+  height: 36px;
+  font-size: 1.1rem;
+}
+
+.pl-terminal.locked {
+  opacity: 0.95;
+  border-color: var(--line);
+  box-shadow: 0 14px 26px rgba(0, 0, 0, 0.5);
+}
+.pl-terminal.locked .pl-term-dot {
+  background: var(--muted);
+  box-shadow: none;
+}
+.pl-term-locked {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-align: center;
+  margin: 0;
+}
+
+/* CENTRE — free-floating, overlapping technique frames, tilted into the
+   room's perspective and shaped like tall standing frames with a mark. */
+.pl-freeframe {
+  position: absolute;
+  width: 164px;
+  height: 190px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: drop-shadow(3px 10px 16px rgba(0, 0, 0, 0.55));
+  /* Fixed tilt matching the left-column posters, so the floating frames read
+     as "in the room". This lives on .pl-freeframe (a DIRECT child of the
+     perspective element .pl-scene2) so the perspective actually applies —
+     on the inner .pl-frame it would just be a flat, near-invisible squish. */
+  transform: rotateY(10deg);
+  transform-origin: left center;
+}
+.pl-freeframe.dragging {
+  cursor: grabbing;
+}
+/* Snapped onto its poster after a correct match — settled, but still draggable. */
+.pl-freeframe.locked {
+  filter: drop-shadow(2px 5px 8px rgba(0, 0, 0, 0.4));
+}
+.pl-freeframe.locked .pl-frame {
+  background: rgba(255, 43, 214, 0.04);
+  border-color: rgba(43, 255, 136, 0.55); /* green = confirmed match */
+}
+.pl-freeframe .pl-frame {
+  cursor: inherit;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 9px 9px 11px;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  border-width: 2px;
+  background: rgba(255, 43, 214, 0.09);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s,
+    border-color 0.2s,
+    background 0.2s;
+  text-align: center;
+}
+/* .pl-freeframe .pl-poster-emoji {
+  font-size: 1.6rem;
+  opacity: 0;
+  filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.5));
+}
+.pl-freeframe .pl-poster-head {
+  color: rgba(255, 255, 255, 0);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.74rem;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+.pl-freeframe .pl-poster-sub {
+  color: rgba(255, 255, 255, 0.1);
+  font-size: 0.62rem;
+  line-height: normal;
+} */
+.pl-freeframe-technique {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #d4ffe6;
+  background: var(--magenta-dim);
+  padding: 0.1rem 0.4rem 0.2rem 0.4rem;
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: bold;
+  line-height: 1;
+  text-transform: uppercase;
+  text-align: center;
+}
+.pl-letter-highlight {
+  /* background:
+    yellow;
+    mix-blend-mode: difference; */
+  border: yellow 1px solid;
+  border-radius: 4px;
+
+  opacity: 1;
+}
+/* the circular "mark" where the hidden letter is read once framed */
+.pl-frame-mark {
+  margin-top: auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 43, 214, 0.6);
+  box-shadow: inset 0 0 12px rgba(255, 43, 214, 0.22);
+}
+.pl-freeframe:hover .pl-frame {
+  border-color: rgba(255, 43, 214, 0.55);
+  background: rgba(255, 43, 214, 0.09);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+}
+.pl-freeframe.dragging .pl-frame {
+  transform: none;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+}
+.pl-freeframe.locked {
+  opacity: 1;
+  filter: drop-shadow(3px 10px 16px rgba(0, 0, 0, 0.55));
+}
+.pl-freeframe.locked .pl-frame {
+  border-color: rgba(255, 43, 214, 0.55);
+  background: rgba(255, 43, 214, 0.09);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+  transform: none;
+}
+
+/* Laid out (so fonts load and rings can be measured) but not shown yet. */
+.pl-scene2.pl-loading { visibility: hidden; }
+
+/* ============================================================
+   Mobile (≤1180px, = settings.mobile.breakpoint) layout:
+   instructions on top · poster wall over the left 70% · the frame pile in the
+   right 30% (start positions: mobilePositions() in the JSX) · a 70% bigger
+   "use the computer" button in the bottom-right corner.
+   ============================================================ */
+.pl-hint-top { text-align: center; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+@media (max-width: 1180px) {
+  .pl-scene2 {
+    /* Poster size. Frames MUST be the same size as the posters (their ring is
+       placed with the poster's own measurements), so both read these. Tuned
+       so the tilted wall's projected right edge lands at ~70% of the width. */
+    --pl-pw: 300px;
+    --pl-ph: 250px;
+  }
+  .pl-posters {
+    width: auto;
+    grid-template-columns: repeat(3, var(--pl-pw));
+    grid-auto-rows: var(--pl-ph);
+    margin: 8px 0 0 24px;
+  }
+  .pl-freeframe {
+    width: var(--pl-pw);
+    height: var(--pl-ph);
+  }
+  /* Frame title 30% bigger than desktop (0.8rem). */
+  .pl-freeframe .pl-frame-label { font-size: calc(0.8rem * 1.3); }
+
+  /* The computer becomes a plain button in the bottom-right corner (no
+     longer an invisible hotspot over the pictured monitor). */
+  .pl-computer-hotspot {
+    top: auto;
+    right: 16px;
+    bottom: 16px;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border-radius: 999px;
+  }
+  .pl-computer-outline { display: none; }
+  /* 70% bigger than the desktop tag (0.66rem / 4px 11px). */
+  .pl-hotspot-tag {
+    font-size: calc(0.66rem * 1.7);
+    padding: 7px 19px;
+    border-width: 2px;
+    opacity: 1;
+  }
+  .pl-computer-hotspot.ready .pl-hotspot-tag {
+    animation: pl-tag-pulse 1.4s ease-in-out infinite;
+  }
+
+  /* Computer close-up: the computer.png image is 40% bigger, the terminal
+     (input + button) keeps its size. The image is redrawn on a ::before
+     (inheriting the inline background-image) and scaled about the centre;
+     the terminal's nudge onto the monitor scales with it (-80/35 × 1.4). */
+  .pl-screen { overflow: hidden; }
+  .pl-screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: inherit;
+    transform: scale(1.4);
+    pointer-events: none;
+  }
+  .pl-screen .pl-terminal { top: -112px; left: 49px; }
+}
+@keyframes pl-tag-pulse {
+  0%, 100% { box-shadow: var(--glow-cyan); }
+  50% { box-shadow: 0 0 22px var(--cyan), 0 0 40px rgba(22, 242, 255, 0.5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-computer-hotspot.ready .pl-hotspot-tag { animation: none; }
+}
+
+

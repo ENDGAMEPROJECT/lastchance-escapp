@@ -1,0 +1,895 @@
+.hud {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 26px;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 11, 26, 0.95),
+    rgba(8, 11, 26, 0.6)
+  );
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+  flex-wrap: wrap;
+}
+.hud-left {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.hud-logo {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: var(--cyan);
+  text-shadow: var(--glow-cyan);
+  font-size: 0.95rem;
+}
+.hud-sub {
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+}
+
+.hud-timer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 20px;
+  border: 1px solid rgba(22, 242, 255, 0.4);
+  border-radius: 999px;
+  background: rgba(22, 242, 255, 0.06);
+  box-shadow: var(--glow-cyan);
+}
+.hud-timer-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  color: var(--muted);
+}
+.hud-timer-val {
+  font-size: 1.5rem;
+  color: var(--cyan);
+  letter-spacing: 0.1em;
+}
+.hud-timer.low {
+  border-color: rgba(255, 185, 43, 0.6);
+  box-shadow: 0 0 8px rgba(255, 185, 43, 0.5);
+}
+.hud-timer.low .hud-timer-val {
+  color: var(--amber);
+}
+.hud-timer.critical {
+  border-color: rgba(255, 59, 92, 0.7);
+  box-shadow: var(--glow-red);
+}
+.hud-timer.critical .hud-timer-val {
+  color: var(--red);
+}
+
+.hud-right {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.hud-debug {
+  animation: pulse-glow 1.8s ease-in-out infinite;
+  align-self: center;
+}
+/* Compact square icon button for the sound toggle. */
+.hud-mute {
+  padding-left: 9px;
+  padding-right: 9px;
+  font-size: 1rem;
+  line-height: 1;
+}
+.hud-hints {
+  white-space: nowrap;
+}
+.hud-fullscreen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 9px;
+  padding-right: 9px;
+}
+
+
+/* The room's briefing, repeated above the objective so it can be re-read. */
+.hint-instructions {
+  margin-bottom: 12px;
+  padding: 13px;
+  border-color: rgba(255, 185, 43, 0.3);
+  background: rgba(255, 185, 43, 0.05);
+}
+.hint-instructions p {
+  margin: 6px 0 0;
+  color: var(--text);
+  line-height: 1.45;
+}
+.hint-target {
+  margin-bottom: 16px;
+  padding: 13px;
+  border-color: rgba(22, 242, 255, 0.25);
+  background: rgba(22, 242, 255, 0.04);
+}
+.hint-target h4 {
+  margin: 4px 0 10px;
+  color: var(--cyan);
+  font-family: var(--font-retro);
+
+}
+.hint-target p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.hints-context {
+  margin: 0 0 16px;
+}
+.hints-list {
+  display: grid;
+  gap: 10px;
+}
+.hint-disclosure {
+  border: 1px solid rgba(255, 185, 43, 0.25);
+  background: rgba(255, 185, 43, 0.05);
+}
+.hint-disclosure.is-open {
+  border-color: rgba(255, 185, 43, 0.55);
+  background: rgba(255, 185, 43, 0.09);
+}
+.hint-trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.hint-trigger:hover {
+  background: rgba(255, 185, 43, 0.08);
+}
+.hint-number {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 1px solid var(--amber);
+  border-radius: 50%;
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+.hint-chevron {
+  margin-left: auto;
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+}
+/* A hint still waiting to unlock: dimmed, with a padlock (and, for the next
+   one in line, the time left) in place of the +/− sign. */
+.hint-disclosure.is-locked {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.02);
+}
+.hint-disclosure.is-locked .hint-trigger {
+  cursor: not-allowed;
+  color: var(--muted);
+}
+.hint-disclosure.is-locked .hint-trigger:hover {
+  background: transparent;
+}
+.hint-disclosure.is-locked .hint-number {
+  border-color: var(--muted);
+  color: var(--muted);
+}
+.hint-lock {
+  margin-left: auto;
+  flex: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.hint-answer {
+  padding: 0 42px 14px 48px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+/* A QUANTITY, not an alert. A saturated fill with bold white text is the
+   unread-notification idiom, so players read it as "3 things you have not
+   seen" and feel prompted to clear it, when it only means "3 tools you are
+   carrying". An outlined chip in the button's own colour says the same thing
+   without the urgency. */
+.bag-count {
+  display: inline-block;
+  background: rgba(168, 85, 247, 0.16);
+  color: #e3cbff;
+  border: 1px solid rgba(168, 85, 247, 0.55);
+  border-radius: 999px;
+  padding: 0 6px;
+  font-size: 0.7rem;
+  margin-left: 4px;
+}
+.hud-bag-reminder {
+  animation: hud-bag-glow 1.2s ease-in-out infinite;
+}
+/* The same nudge in the Map button's own cyan, for when the final decision is
+   waiting and the player is off exploring. */
+.hud-map-reminder {
+  animation: hud-map-glow 1.2s ease-in-out infinite;
+}
+@keyframes hud-map-glow {
+  0%,
+  100% {
+    border-color: var(--cyan);
+    box-shadow: 0 0 10px rgba(22, 242, 255, 0.4);
+  }
+  50% {
+    border-color: #d7feff;
+    color: #fff;
+    background: rgba(22, 242, 255, 0.5);
+    box-shadow:
+      0 0 18px rgba(215, 254, 255, 0.95),
+      0 0 38px rgba(22, 242, 255, 0.9),
+      inset 0 0 12px rgba(215, 254, 255, 0.25);
+  }
+}
+@keyframes hud-bag-glow {
+  0%,
+  100% {
+    border-color: var(--purple);
+    box-shadow: 0 0 10px rgba(168, 85, 247, 0.4);
+  }
+  50% {
+    border-color: #f5e3ff;
+    color: #fff;
+    background: rgba(168, 85, 247, 0.65);
+    box-shadow:
+      0 0 18px rgba(228, 186, 255, 0.95),
+      0 0 38px rgba(168, 85, 247, 0.9),
+      inset 0 0 12px rgba(245, 227, 255, 0.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-bag-reminder {
+    animation: none;
+    border-color: #e4baff;
+    box-shadow: 0 0 18px rgba(168, 85, 247, 0.6);
+  }
+}
+.hud-bag-reminder {
+  animation: hud-bag-glow 1.2s ease-in-out infinite;
+}
+@keyframes hud-bag-glow {
+  0%,
+  100% {
+    border-color: var(--purple);
+    box-shadow: 0 0 10px rgba(168, 85, 247, 0.4);
+  }
+  50% {
+    border-color: #f5e3ff;
+    color: #fff;
+    background: rgba(168, 85, 247, 0.65);
+    box-shadow:
+      0 0 18px rgba(228, 186, 255, 0.95),
+      0 0 38px rgba(168, 85, 247, 0.9),
+      inset 0 0 12px rgba(245, 227, 255, 0.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-bag-reminder {
+    animation: none;
+    border-color: #e4baff;
+    box-shadow: 0 0 18px rgba(168, 85, 247, 0.6);
+  }
+}
+.hud-fullscreen-reminder {
+  animation: hud-fullscreen-glow 1.6s ease-in-out infinite;
+}
+/* Subtle: only the border lights up — no fill, no text colour change. */
+@keyframes hud-fullscreen-glow {
+  0%,
+  100% {
+    border-color: rgba(22, 242, 255, 0.45);
+    box-shadow: 0 0 0 rgba(22, 242, 255, 0);
+  }
+  50% {
+    border-color: rgba(190, 252, 255, 0.95);
+    box-shadow: 0 0 8px rgba(22, 242, 255, 0.55);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-fullscreen-reminder {
+    animation: none;
+    border-color: rgba(190, 252, 255, 0.9);
+  }
+}
+/* Desktop reminder arrows: two chevrons under the lit-up button, pointing up
+   at it and bobbing in a staggered wave. Only rendered by the desktop bar. */
+.hud-bag-reminder {
+  position: relative;
+}
+.hud-reminder-arrow {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+  animation: hud-reminder-bob 1.2s ease-in-out infinite;
+}
+.hud-bag-reminder .hud-reminder-arrow { --arrow: #e4baff; --arrow-glow: rgba(168, 85, 247, 0.75); }
+.hud-reminder-chevron {
+  width: 24px;
+  height: 24px;
+  border-top: 5px solid var(--arrow);
+  border-left: 5px solid var(--arrow);
+  transform: rotate(45deg);
+  filter: drop-shadow(0 0 6px var(--arrow-glow));
+  animation: hud-reminder-fade 1.2s ease-in-out infinite;
+}
+.hud-reminder-chevron + .hud-reminder-chevron {
+  margin-top: -10px;
+  animation-delay: 0.2s;
+}
+@keyframes hud-reminder-bob {
+  0%, 100% { transform: translate(-50%, 10px); }
+  50% { transform: translate(-50%, 0); }
+}
+@keyframes hud-reminder-fade {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+.reduced-motion .hud-reminder-arrow,
+.reduced-motion .hud-reminder-chevron {
+  animation: none;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-reminder-arrow,
+  .hud-reminder-chevron {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* Inventory modal */
+/* Bag tabs: Tools | Evidence (styled like the old section subheadings). */
+.bag-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.bag-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -1px;
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-retro);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+.bag-tab:hover {
+  color: var(--text);
+}
+.bag-tab-tools.is-active {
+  color: var(--purple-light);
+  border-bottom-color: currentColor;
+}
+.bag-tab-evidence.is-active {
+  color: var(--green);
+  border-bottom-color: currentColor;
+}
+.bag-tab-count {
+  min-width: 20px;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.4;
+  text-align: center;
+}
+.bag-panels {
+  display: grid;
+}
+.bag-panels > .bag-section {
+  grid-area: 1 / 1;
+  margin-bottom: 0;
+}
+.bag-panels > .bag-section.is-hidden {
+  visibility: hidden;
+}
+.bag-section {
+  margin-bottom: 20px;
+}
+.bag-section:last-child {
+  margin-bottom: 0;
+}
+.bag-grid {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+.bag-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  align-items: center;
+  width: 100%;
+  color: inherit;
+  text-align: left;
+}
+.bag-item-report,
+.bag-item {
+  cursor: pointer;
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    color 0.2s;
+}
+.bag-item-report:hover {
+  border-color: var(--purple);
+  box-shadow: var(--glow-purple);
+}
+.bag-icon {
+  width: 80px;
+  padding: 0 0.4rem;
+  transform: rotate(-5deg);
+  filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.6));
+  margin-right: 16px;
+  @media(min-width: 1181px) {
+      width: 50px;
+        margin-right: 4px;
+  }
+}
+.bag-name {
+  font-family: var(--font-retro);
+  font-size: 1.1rem;
+  color: var(--text);
+  font-weight: 600;
+}
+.bag-desc {
+  margin-top: 2px;
+  line-height: 1.35;
+  font-size: 0.9rem;
+}
+.bag-subheading {
+  margin: 0 0 6px;
+  font-family: var(--font-retro);
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--light-purple);
+}
+.evidence-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.evidence-list li {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: #d4ffe6;
+}
+.ev-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 0.4rem;
+  background: #0f8866 !important;
+  box-shadow: var(--glow-green);
+  flex: none;
+}
+
+@media (max-width: 560px) {
+  .hint-answer {
+    padding-left: 48px;
+  }
+}
+
+/* Portal-arrival walkthrough: a steady ring marks the tool being explained.
+   Only the clickable Map pulses once the player can start. */
+.hud-tour-btn {
+  cursor: default;
+  animation: hud-tour-in 0.5s ease-out backwards;
+}
+.hud-tour-btn.is-focus,
+.hud-tour-btn.is-ready {
+  position: relative;
+  z-index: 2;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.9),
+    0 0 12px 2px currentColor;
+}
+.hud-tour-btn.is-ready {
+  cursor: pointer;
+  animation: hud-tour-pulse 1.4s ease-in-out infinite;
+}
+@keyframes hud-tour-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.9);
+  }
+}
+@keyframes hud-tour-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px rgba(255, 255, 255, 0.9),
+      0 0 12px 2px currentColor;
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px #fff,
+      0 0 26px 8px currentColor;
+  }
+}
+.reduced-motion .hud-tour-btn.is-ready {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 20px 6px currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-tour-btn {
+    animation: none;
+  }
+}
+
+/* Debug (desktop + mobile): tiny red dot in the bottom-right screen corner
+   that hides/shows all debug controls (HUD debug buttons, map jump bar,
+   in-room skip buttons). Portalled to <body>, so sizes are real screen px. */
+.hud-m-debug-toggle {
+  position: fixed;
+  right: max(6px, env(safe-area-inset-right));
+  bottom: max(6px, env(safe-area-inset-bottom));
+  z-index: 60;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  background: var(--red);
+  cursor: pointer;
+}
+.hud-m-debug-toggle[aria-pressed='false'] {
+  opacity: 0.45;
+}
+/* Wraps the desktop bar's debug buttons without affecting its flex layout. */
+.hud-debug-group {
+  display: contents;
+}
+body.debug-hidden
+  :is(
+    .hud-m-debug,
+    .hud-debug-group,
+    .map-debug,
+    .rc-debug-skip,
+    .ld-debug-skip,
+    .ia-debug-skip,
+    .enter-debug-pause
+  ) {
+  display: none;
+}
+
+/* ---- Mobile HUD (≤1180px, = settings.mobile.breakpoint) ----
+   The top bar is gone. The side columns (fullscreen + sound on the left;
+   the timer above Hints / Map / Bag on the right) are
+   portalled to <body> and fixed to the screen edges, so they keep the same
+   distance from them whatever the phone's shape — in the letterbox on a long,
+   short phone, over the game on a squarer one. Sizes there are real screen px
+   (no stage scaling). A right-hand button unfolds into a labelled pill on the
+   first tap and opens on the second. Only rendered on mobile. */
+@media (max-width: 1180px) {
+  .hud-m {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .hud-m-debug {
+    pointer-events: auto;
+  }
+
+  /* Timer: a plain read-out pinned to the top-right corner of the screen, on
+     its own — not part of the Hints / Map / Bag column. */
+  .hud-m-edges .hud-m-timer {
+    position: fixed;
+    top: max(16px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    z-index: 50;
+    gap: 0;
+    padding: 3px 15px; /* 50% bigger, with the font below */
+    background: rgba(8, 11, 26, 0.6);
+    pointer-events: none;
+  }
+  .hud-m-edges .hud-m-timer .hud-timer-val {
+    font-size: 26px; /* 17px × 1.5 */
+    line-height: 1.1;
+  }
+  .hud-m-debug {
+    position: absolute;
+    bottom: 12px;
+    left: 0;
+    right: 0;
+    width: max-content;
+    margin: 0 auto;
+    display: flex;
+    gap: 8px;
+  }
+
+  .hud-m-col {
+    position: fixed;
+    top: 3rem;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  /* Portal transitions (the tunnel video at the start and end, and their
+     black/white fades) cover the whole game, HUD included; the edge buttons
+     live outside the game box, so hide them explicitly while one plays. */
+  body:has(
+      .enter-blackout,
+      .enter-video-host,
+      .enter-whiteout,
+      .return-whiteout
+    )
+    .hud-m-edges {
+    display: none;
+  }
+  .hud-m-left {
+    left: max(12px, env(safe-area-inset-left));
+    align-items: flex-start;
+  }
+  .hud-m-right {
+    top: 4.25rem; /* clear of the (50% bigger) timer above it */
+    right: max(12px, env(safe-area-inset-right));
+    align-items: flex-end;
+  }
+  /* Welcome screen: fullscreen + sound side by side in the top-right corner. */
+  .hud-m-edges.is-welcome .hud-m-left {
+    top: max(20px, env(safe-area-inset-top));
+    left: auto;
+    right: max(20px, env(safe-area-inset-right));
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .hud-m-edges .hud-m-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border-width: 3px;
+    border-radius: 999px;
+    font-size: 30px;
+    line-height: 1;
+    background: linear-gradient(
+      145deg,
+      rgba(40, 70, 120, 0.95),
+      rgba(10, 16, 40, 0.95)
+    );
+  }
+  /* Tinted gradient fills, one per button colour. The extra .hud-m-col keeps
+     them above the global .btn-*:hover backgrounds, which otherwise wipe the
+     colour on tap (mobile keeps :hover after a touch). */
+  .hud-m-edges .hud-m-col .hud-m-btn.btn-ghost {
+    border-color: rgba(22, 242, 255, 0.45);
+  }
+  .hud-m-edges .hud-m-col .hud-m-btn.btn-amber {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 185, 43, 0.75),
+      rgba(120, 60, 0, 0.95)
+    );
+  }
+  .hud-m-edges .hud-m-col .hud-m-btn.btn-cyan {
+    background: linear-gradient(
+      145deg,
+      rgba(22, 242, 255, 0.6),
+      rgba(0, 60, 110, 0.95)
+    );
+  }
+  .hud-m-edges .hud-m-col .hud-m-btn.btn-purple {
+    background: linear-gradient(
+      145deg,
+      rgba(190, 110, 255, 0.75),
+      rgba(60, 10, 110, 0.95)
+    );
+  }
+  .hud-m-edges .hud-m-btn svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* First tap: the icon unfolds into an icon + label pill (anchored right). */
+  /* All three unfold together and share the widest one's length. */
+  .hud-m-edges .hud-m-nav.is-expanded {
+    width: 100%;
+    padding: 0 22px;
+    font-size: 18px;
+    white-space: nowrap;
+    animation: hud-m-unfold 0.18s ease-out;
+  }
+  @keyframes hud-m-unfold {
+    from {
+      opacity: 0.6;
+    }
+  }
+
+  /* Bag count: a counter tucked INSIDE the button's top-right corner. It used
+     to hang off the rim at -3px with a dark cut-out border, which is how an
+     unread badge is drawn — the position was doing as much of that as the
+     colour. Inset and outlined, it reads as a quantity. */
+  .hud-m-edges .hud-m-btn .bag-count {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    display: grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    margin: 0;
+    padding: 0 5px;
+    background: #150e26;
+    color: #e3cbff;
+    border: 1px solid rgba(168, 85, 247, 0.7);
+    border-radius: 999px;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+  .hud-m-alert {
+    max-width: 180px;
+    font-size: 12px;
+  }
+
+  /* Hints & Bag pop-overs: 75% of the 1280px game width (!important beats the
+     inline maxWidth and the 85% mobile modal default), and their text set at
+     the dialogue-line size (.pretest-line on mobile) instead of the smaller
+     desktop sizes. */
+  .modal.hud-modal {
+    width: calc(1280px * 0.75);
+    max-width: calc(1280px * 0.75) !important;
+  }
+  .hud-modal .hint-target p,
+  .hud-modal .hint-instructions p,
+  .hud-modal .hints-context,
+  .hud-modal .hint-trigger,
+  .hud-modal .hint-answer,
+  .hud-modal .bag-desc,
+  .hud-modal .muted,
+  .hud-modal .evidence-list li {
+    font-size: calc(20px * var(--text-boost, 1));
+  }
+  /* Their subtitles grow by the same factor as that text (body 17px → dialogue
+     20px, i.e. ×20/17), so the hierarchy is kept. */
+  .hud-modal .eyebrow {
+    font-size: calc(0.72rem * 20 / 17);
+  }
+  .hud-modal .hint-target h4 {
+    font-size: calc(1.3rem * 20 / 17);
+  }
+  .hud-modal .bag-subheading {
+    font-size: calc(1rem * 20 / 17);
+  }
+  .hud-modal .bag-tab {
+    font-size: calc(1rem * 20 / 17);
+  }
+  .hud-modal .bag-tab-count {
+    font-size: calc(0.7rem * 20 / 17);
+  }
+  .hud-modal .bag-name {
+    font-size: calc(1.1rem * 20 / 17);
+  }
+
+  /* The Bag never scrolls on a phone: same width as the other HUD pop-overs,
+     but it may grow up and down to the whole stage height, with tighter
+     spacing, so the taller of its two tabs (all tools / all evidence) fits. */
+  .modal-backdrop:has(> .bag-modal) { padding: 8px 24px; }
+  .modal.hud-modal.bag-modal { max-height: 100%; }
+  .bag-modal .modal-head { padding: 10px 18px; }
+  .bag-modal .modal-body { padding: 12px 20px 14px; overflow: visible; }
+  .bag-modal .bag-tabs { margin-bottom: 8px; }
+  .bag-modal .bag-grid { gap: 6px; margin-top: 4px; }
+  .bag-modal .bag-item { padding: 6px 12px; }
+  .bag-modal .bag-icon { width: 64px; margin-right: 8px; }
+  .bag-modal .evidence-list { gap: 4px; margin-top: 4px; }
+}
+
+/* ---- Info (i) button, left of Hints, and its pop-over ---- */
+/* Same look the (i) had in the room: a pink-ringed circle with a serif
+   italic i. Desktop: a plain button (no .btn, whose padding/font/uppercase
+   would override this). Phone: it also carries .hud-m-btn for its place in
+   the round-button column, so the look is restated above those rules. */
+button.hud-info,
+.hud-m-edges .hud-m-col .hud-m-btn.hud-info {
+  width: 38px;
+  height: 38px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid #ff8fe0;
+  border-radius: 50%;
+  background: rgba(30, 6, 34, 0.88);
+  color: #ffc4ee;
+  font: italic 900 1.35rem/1 Georgia, 'Times New Roman', serif;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: 0 0 12px rgba(255, 43, 214, 0.45);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+}
+button.hud-info:hover, button.hud-info:focus-visible,
+.hud-m-edges .hud-m-col .hud-m-btn.hud-info:hover {
+  background: rgba(70, 12, 74, 0.95);
+  box-shadow: 0 0 18px rgba(255, 43, 214, 0.75);
+  transform: scale(1.08);
+}
+button.hud-info:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+@media (max-width: 1180px) {
+  .hud-m-edges .hud-m-col .hud-m-btn.hud-info { width: 64px; height: 64px; font-size: 2.1rem; }
+  /* Expanded nav: it shows its label, so it becomes a pill like the others. */
+  .hud-m-edges .hud-m-col .hud-m-btn.hud-info.is-expanded {
+    width: 100%;
+    border-radius: 999px;
+    padding: 0 22px;
+    font: 700 18px/1.1 var(--font-ui);
+  }
+}
+.info-modal .modal-head h3 {
+  font-family: var(--font-retro);
+  font-size: 1.9rem;
+  line-height: 1.1;
+  color: #ffc4ee; /* light pink */
+}
+.info-list { margin: 0; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.info-item dt { font-weight: 800; color: #ff5fd2; font-size: 1rem; }
+.info-item dd { margin: 2px 0 0; font-size: 0.9rem; line-height: 1.4; color: #eee6f4; }
+@media (max-width: 1180px) {
+  .info-modal .modal-head h3 { font-size: calc(1.9rem * var(--text-boost, 1)); }
+  .info-item dt { font-size: calc(1rem * var(--text-boost, 1)); }
+  .info-item dd { font-size: calc(0.9rem * var(--text-boost, 1)); }
+}

@@ -1,0 +1,82 @@
+/* The end screens' "where next" dialog (EndOptions in EndScreens.jsx), which is
+   also the confirmation step for "Play again".
+
+   These rules used to live in SurveyModal.css, beside the end-of-run feedback
+   survey. That survey reported only to the LRS, which this build does not have,
+   so it was removed — but the dialog it shared a shell with is still here, so
+   the `sv-*` shell and the `eo-*` body were kept and the rest dropped. The class
+   names are unchanged so the markup did not have to be.
+
+   Absolute, not fixed: the dialog belongs to the 1280x720 stage (Stage.jsx) and
+   must scale and letterbox with it. */
+.sv-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 3, 10, 0.78);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 1300;
+  animation: fade-in 0.2s ease;
+}
+
+.sv-modal {
+  width: 100%;
+  max-width: 980px;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* the body scrolls, the head stays put */
+}
+
+.sv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.sv-head h3 { margin: 0; font-size: 1.34rem; }
+.sv-x {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 6px;
+  width: 30px; height: 30px;
+  cursor: pointer;
+}
+.sv-x:hover { color: var(--text); border-color: var(--cyan); }
+
+.sv-body {
+  padding: 18px 24px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+/* The resources line under each ending. */
+.sv-thanks { margin: 14px 0 0; color: var(--green); }
+.sv-thanks a { color: var(--cyan); }
+
+/* ---- the dialog itself ---- */
+.eo-modal { max-width: 480px; }
+.eo-body { text-align: center; }
+.eo-description { margin: 0 0 16px; line-height: 1.45; }
+.eo-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* The resources link is an <a>, so it needs the button's text treatment. */
+.eo-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+@media (max-width: 920px) {
+  .eo-modal { max-width: 100%; }
+}

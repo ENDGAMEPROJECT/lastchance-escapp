@@ -1,0 +1,270 @@
+/* City map / progress tracker — a serpentine neon path of floating 3D
+   podiums (rendered art from public/bg/map) over the map background. */
+
+/* The global .bg-slot (styles/global.css) fades every backdrop to opacity 0.42.
+   The map keeps that treatment, just a little clearer — the saturation bump and
+   everything else are inherited. Delete this block to fall back to the global
+   value. */
+.map-scroll .bg-slot {
+  opacity: 0.6;
+}
+
+.map-head { max-width: 900px; margin: 0 auto 4px; text-align: center; }
+.map-head h2 { font-size: 1.7rem; margin-bottom: 2px; }
+.map-head .eyebrow { font-size: 0.66rem;
+  @media (max-width: 1180px) {
+    display: none
+  }
+ }
+.map-progress { display: flex; align-items: center; gap: 14px; max-width: 420px; margin: 8px auto 0; }
+.map-progress-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(120, 160, 255, 0.12);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.map-progress-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--magenta));
+  box-shadow: var(--glow-cyan);
+  transition: width 0.6s ease;
+}
+.map-debug { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 8px auto 0; }
+
+/* ---------- The board ---------- */
+/* `margin: auto` centres the board in whatever space the header leaves, both
+   across and down. */
+.map-board { position: relative; margin: auto; overflow: visible; }
+/* Holds the stations so they can be nudged as one block (see useCentred). */
+.map-nodes { position: absolute; inset: 0; }
+
+/* ---------- The road ---------- */
+/* Drawn behind the stations, so each podium sits on it rather than beside it. */
+.mroad { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+/* dark tarmac, faintly lit from the neon either side */
+.mroad-surface {
+  fill: rgba(10, 5, 24, 0.82);
+  stroke: rgba(168, 85, 247, 0.25);
+  stroke-width: 1;
+}
+/* the lit kerbs down each side — this is what makes it read as a road */
+.mroad-kerb {
+  fill: none;
+  stroke: var(--magenta);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px var(--magenta)) drop-shadow(0 0 12px rgba(255, 43, 214, 0.5));
+}
+/* ---------- A station ---------- */
+/* The button is sized to the art and centred on its trail coordinate; the
+   label, index and status badges hang off it absolutely so the art itself
+   stays the anchor. */
+.mnode {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  width: 152px;
+  height: 152px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--cyan); /* accent, overridden by accent-* class */
+  cursor: pointer;
+}
+.mnode.accent-cyan { color: var(--cyan); }
+.mnode.accent-magenta { color: var(--magenta); }
+.mnode.accent-purple { color: var(--purple); }
+.mnode.accent-amber { color: var(--amber); }
+.mnode.accent-green { color: var(--green); }
+
+/* Label pill, floating just above the art. `bottom` is set inline per station
+   (see labelBottom) so the gap follows the artwork, not the empty frame. */
+.mnode-label {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  font-family: var(--font-retro);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+  padding: 3px 10px;
+  letter-spacing: 0.04em;
+  border-radius: 9px;
+  border: 1px solid currentColor;
+  background: rgba(8, 12, 26, 0.86);
+  box-shadow: 0 0 12px -2px currentColor;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+/* the rendered podium */
+.mnode-art { position: absolute; inset: 0; }
+/* A single baked render: fills the box, then the per-file scale/offset (set
+   inline from ART_FIT) evens out the art's inconsistent framing. The origin is
+   the bottom of the box, so scaling pivots on the podium's base rather than the
+   middle of the image. */
+.mnode-img { width: 100%; height: 100%; object-fit: contain; display: block; transform-origin: 50% 100%; }
+/* A composite station: the shared stand, with its prop seated on top. Position
+   and size come inline from composite(). */
+.mnode-stand, .mnode-prop { position: absolute; height: auto; display: block; }
+/* No gray artwork for these, so the locked state is made here. */
+.mnode.locked .mnode-stand,
+.mnode.locked .mnode-prop { filter: grayscale(1) brightness(0.55) contrast(1.05); }
+
+/* padlock over a locked station */
+.mnode-art img.mnode-lock {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  width: 58%;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75));
+}
+
+/* ground glow under the podium (does not float — it is the light on the floor) */
+.mnode-glow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 2%;
+  height: 26%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, currentColor 45%, transparent), transparent 70%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* Station number, mirroring the status chip on the other shoulder. It sits on
+   the art rather than under it — the trail passes just below the podium. */
+/* State is carried entirely by the art (gray + padlock vs. lit) and the label
+   glow — no numbers or status badges over the render. */
+
+/* states */
+.mnode:hover:not(:disabled) .mnode-art img { filter: drop-shadow(0 0 16px currentColor); }
+.mnode:hover:not(:disabled) .mnode-glow { opacity: 0.85; }
+
+.mnode.available .mnode-glow { animation: mnode-pulse 1.9s ease-in-out infinite; }
+.mnode.available .mnode-label { box-shadow: 0 0 16px -1px currentColor; }
+@keyframes mnode-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+/* Final Decision, once it is the only thing left: a steady white heartbeat —
+   podium, floor glow and label all swell and settle on the same beat. */
+.mnode.is-calling .mnode-art { animation: mnode-calling 1.4s ease-in-out infinite; }
+.mnode.is-calling .mnode-glow {
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.6), transparent 70%);
+  animation: mnode-calling-glow 1.4s ease-in-out infinite;
+}
+.mnode.is-calling .mnode-label { animation: mnode-calling-label 1.4s ease-in-out infinite; }
+@keyframes mnode-calling {
+  0%, 100% { filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.2)) brightness(1); }
+  50% { filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.9)) brightness(1.25); }
+}
+@keyframes mnode-calling-glow {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+@keyframes mnode-calling-label {
+  0%, 100% { box-shadow: 0 0 8px -2px rgba(255, 255, 255, 0.35); }
+  50% { box-shadow: 0 0 20px 1px rgba(255, 255, 255, 0.9); }
+}
+
+.mnode.done { color: var(--green); }
+.mnode.done .mnode-label { color: #d4ffe6; }
+.mnode-check {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(43, 255, 136, 0.85);
+  border-radius: 50%;
+  background: rgba(4, 20, 13, 0.92);
+  color: var(--green);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+  box-shadow: var(--glow-green);
+  z-index: 3;
+}
+
+/* The gray art already reads as powered-down, so no extra grayscale filter
+   here — stacking one on top would only muddy the padlock. */
+.mnode.locked { color: var(--dim); cursor: not-allowed; }
+.mnode.locked .mnode-label { color: var(--muted); box-shadow: none; }
+.mnode.locked .mnode-glow { opacity: 0.18; }
+
+/* Start / Final Decision are story signposts, not puzzles. */
+.mnode.gate:disabled:not(.locked) { cursor: default; }
+
+/* Mobile breakpoint (≤1180px, = settings.mobile.breakpoint): the debug jump row
+   floats over the bottom of the map instead of pushing the map down. */
+@media (max-width: 1180px) {
+  .map-debug {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 70px; /* clear of the HUD debug row (As Mia) below */
+    z-index: 5;
+    margin: 0 auto;
+    pointer-events: none; /* the gaps in the full-width row let taps reach the stations */
+  }
+  .map-debug > * { pointer-events: auto; }
+  /* The header's fade makes it a stacking context, which traps the row's
+     z-index inside it; the scaled board (later in the DOM) then paints over
+     the row and swallows its taps. Lift the whole header — z-index works on a
+     flex item without `position`, so the row still anchors to the map. */
+  .map-head { z-index: 6; }
+  /* …but the lifted header overlaps the top row of stations, so it lets taps
+     through; only the debug buttons in it take them (.map-debug > *). */
+  .map-head { pointer-events: none; }
+  /* The header's fade-in animates transform, which would make the header the
+     row's anchor; an opacity-only fade lets it anchor to the whole map. */
+  .map-head.fade-in { animation-name: map-head-in; }
+  @keyframes map-head-in { from { opacity: 0; } to { opacity: 1; } }
+  /* The board (stations + road) reads ~10% bigger on phones. A transform, so
+     the layout and the station maths are untouched; useCentred measures the
+     scaled box, so the centring still holds. */
+  .map-board { transform: scale(1.1); }
+  /* Stations 25% bigger (152px → 190px). The art, glow, check and label offset
+     are all % of this box, so they follow; the station centres don't move. */
+  .mnode { width: 190px; height: 190px; }
+  /* At this size neighbouring station boxes overlap (Start reaches over Link).
+     A disabled button still swallows taps, so let the ones that can't be
+     opened (Start, locked districts) pass taps to the station behind. */
+  .mnode:disabled { pointer-events: none; }
+  /* Completed tick 70% bigger: 24px → 41px, the ✓ glyph scaled to match. */
+  .mnode-check { width: 41px; height: 41px; font-size: calc(0.82rem * 1.7); }
+  /* Nudge the stations + road down. Via top/bottom, not transform: the inline
+     translateX (useCentred) owns `transform`. Both edges move by the same
+     amount so the box keeps its height and the stations their spacing. */
+  .map-nodes { top: 30px; bottom: -30px; }
+  /* Long station names (some languages) would run into the neighbours: wrap
+     them onto two balanced lines no wider than the podium. max-content keeps
+     short names on one line (an absolute box otherwise shrinks to the space
+     right of left:50%). The label is anchored by `bottom`, so it grows upward.
+     min-width: min-content beats max-width, so a single word too long to break
+     (Finnish) widens the pill instead of spilling out of it. The exact width
+     of a wrapped pill is then fitted to its text in GameMap.jsx (fitLabels). */
+  .mnode-label {
+    width: max-content;
+    max-width: 160px;
+    min-width: min-content;
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
+    line-height: 1.15;
+  }
+}
+

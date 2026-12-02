@@ -1,0 +1,30 @@
+{
+  "name": "lastchance-escapp",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Last Chance to Escape — an educational cyberpunk escape room about ads, scams & fraudulent websites, running on the Escapp platform",
+  "scripts": {
+    "dev": "vite",
+    "dev:debug": "vite --mode debug",
+    "build": "vite build",
+    "preview": "vite preview",
+    "package": "node tasks/package.mjs",
+    "check:i18n": "node scripts/i18n-check.mjs && node scripts/i18n-dynamic-check.mjs",
+    "check:escapp": "node scripts/escapp-check.mjs && node scripts/escapp-sync-check.mjs",
+    "check:assets": "node scripts/asset-check.mjs",
+    "check:all": "npm run check:imports && npm run check:i18n && npm run check:escapp && npm run check:assets && npm run build",
+    "i18n:import": "node scripts/i18n-import.mjs",
+    "i18n:export": "node scripts/i18n-export.mjs",
+    "check:imports": "node scripts/imports-check.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "adm-zip": "^0.5.16",
+    "vite": "^5.4.11"
+  }
+}

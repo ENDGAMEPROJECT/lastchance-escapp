@@ -1,0 +1,343 @@
+.welcome-scene {
+  align-items: center;
+  justify-content: center;
+}
+
+.welcome-card {
+  width: 95%;
+  text-align: center;
+  padding: 18px 34px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  box-shadow:
+    var(--glow-cyan),
+    0 24px 50px rgba(0, 0, 0, 0.55);
+  @media (min-width: 1181px) {
+    width: 100%;
+    max-width:540px;
+    gap: 8px;
+  }
+}
+
+.welcome-glyph {
+  font-size: 1.8rem;
+  line-height: 1;
+  color: var(--cyan);
+  text-shadow: var(--glow-cyan);
+  animation: pulse-glow 2.4s ease-in-out infinite;
+}
+.welcome-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.85rem;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  margin: 2px 0;
+}
+.welcome-tag {
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  font-size: 0.92rem;
+  margin: 0 0 8px;
+}
+.welcome-sub {
+  font-size: 1rem;
+  line-height: 1.45;
+  margin: 4px 0 14px;
+}
+
+.welcome-fields {
+  display: flex;
+  gap: 14px;
+  width: 100%;
+}
+.welcome-fields .welcome-field:first-child {
+  flex: 1;
+}
+.welcome-fields .welcome-field.age {
+  width:170px;
+  flex: none;
+  @media (min-width: 1181px) {
+    width: 120px;
+  }
+}
+
+.welcome-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 10px;
+}
+.welcome-field > span {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+.welcome-card .field {
+  font-size: 1.02rem;
+}
+
+/* Language picker */
+.lang-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+
+  @media (min-width: 1181px) {
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+    }
+}
+.lang-chip {
+  display: inline-flex;
+  justify-content:center;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: rgba(10, 14, 30, 0.6);
+  color: var(--text);
+  font-family: var(--font-ui);
+    font-size: 1.2rem;
+  cursor: pointer;
+  height: 70px;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    box-shadow 0.2s;
+    @media (min-width: 1181px) {
+      font-size: 1rem;
+     height:100%;
+    }
+}
+.lang-flag {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.lang-chip:hover {
+  border-color: var(--cyan);
+}
+.lang-chip.on {
+  border-color: var(--cyan);
+  background: rgba(22, 242, 255, 0.12);
+  box-shadow: var(--glow-cyan);
+  color: #d7feff;
+}
+
+.welcome-start {
+  margin-top: 6px;
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+/* Power icon drawn as SVG: the ⏻ character is missing from most fonts. */
+.welcome-start-icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.welcome-character {
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+  text-align: left;
+}
+.welcome-character legend {
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.character-picker {
+  display: flex;
+  gap: 10px;
+}
+.character-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  height: 220px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+  @media (min-width: 1181px) {
+    height: 150px;
+  }
+}
+.character-option:hover {
+  border-color: var(--cyan);
+}
+.character-option.on {
+  border-color: var(--cyan);
+  background: rgba(22, 242, 255, 0.12);
+}
+/* The radio stays for keyboard/screen-reader use but isn't shown. */
+.character-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+/* The figure fills most of the button's height… */
+.character-figure {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: 0.55;
+  filter: grayscale(0.5);
+  transition:
+    opacity 0.2s,
+    filter 0.2s;
+}
+.character-option.on .character-figure {
+  opacity: 1;
+  filter: drop-shadow(0 0 8px rgba(22, 242, 255, 0.25));
+}
+/* Tint each hologram towards its name colour: Mia pink, Max blue. */
+.character-option.is-mia .character-figure {
+  filter: hue-rotate(72deg) saturate(0.7) grayscale(0.5);
+}
+.character-option.is-mia.on .character-figure {
+  filter: hue-rotate(72deg) saturate(0.75) brightness(0.55)
+    drop-shadow(0 0 8px rgba(255, 43, 214, 0.5));
+}
+.character-option.is-max .character-figure {
+  filter: saturate(1.3) grayscale(0.5);
+}
+.character-option.is-max.on .character-figure {
+  filter: saturate(1.4) brightness(0.55)
+    drop-shadow(0 0 8px rgba(61, 139, 255, 0.55));
+}
+/* Selected: the figure is darkened (glow kept bright) so the name on top reads clearly. */
+/* …with the name underneath it, small and fully opaque. */
+.character-name {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  font-family: var(--font-display);
+  font-size: calc(3.25rem / 3); /* a third of the old overlaid name */
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+  transition: color 0.2s;
+  letter-spacing: 0.04em;
+}
+.character-option.is-mia .character-name {
+  color: #f2b8e8;
+} /* whitish, desaturated pink */
+.character-option.is-max .character-name {
+  color: #b8d2f5;
+} /* whitish, desaturated blue */
+/* The picked character's name stands out: stronger, and in the character's colour. */
+.character-option.is-mia.on .character-name {
+  color: #fdbff0;
+}
+.character-option.is-max.on .character-name {
+  color: #5c9dff;
+}
+.character-option:focus-within {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* Hide number input spinners for a cleaner look */
+.welcome-field input[type="number"]::-webkit-inner-spin-button,
+.welcome-field input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.welcome-field input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* ---------- Funder / project credits (bottom-right of the landing scene) ----------
+   Positioned against `.scene`, which is the relatively-positioned 1280x720
+   stage surface (see Stage.jsx), so this sits in the corner at every screen
+   size. z-index clears `.bg-slot`, which sits at 0 inside the scene. */
+.landing-credits {
+  position: absolute;
+  right: 30px;
+  bottom: 16px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.landing-credits img {
+  display: block;
+  /* Both files are white/negative artwork on transparent, sized to a common
+     height: the EU logo is ~4.5:1 and the ENDGAME logo ~4.2:1, so the row
+     comes to ~290px of the 1280px stage and clears the centred card. */
+  height: 32px;
+  width: auto;
+  user-select: none;
+}
+
+.credits-endgame {
+  display: block;
+  line-height: 0;
+  border-radius: 4px;
+  opacity: 0.88;
+  transition: opacity 140ms ease, filter 140ms ease;
+}
+.credits-endgame:hover,
+.credits-endgame:focus-visible {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(22, 242, 255, 0.55));
+}
+
+/* The funder logo is an attribution, not a control: keep it legible but let
+   the ENDGAME link read as the interactive one. */
+.credits-eu {
+  opacity: 0.9;
+}
+
+/* Phone portrait composes at 720x1280 (Stage.jsx), so the row has less width
+   to play with — shrink it rather than let it crowd the card. */
+@media (max-width: 1180px) {
+  .landing-credits {
+    right: 20px;
+    gap: 10px;
+  }
+  .landing-credits img {
+    height: 26px;
+  }
+}

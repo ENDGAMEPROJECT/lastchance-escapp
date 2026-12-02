@@ -1,0 +1,462 @@
+.pretest-scene { padding: 0; background: #090b10; font-family: 'Game Emoji', Arial, sans-serif; }
+.pretest-content { position: absolute; inset: 0; }
+
+/* Image and hit target share the same coordinates at every stage scale. */
+.pretest-art {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1728 / 998;
+  transform: translateY(-50%);
+}
+.pretest-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.pretest-backdrop.is-visible { opacity: 1; }
+/* Scenery + character cut-outs; cut-outs may run past the scenery's edges. */
+.dialog-scene { overflow: hidden; }
+.dialog-scene img,
+.dialog-char {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The speaker steps forward: a slight zoom (anchored at the chest) while the
+   cut-out crossfades from inactive to active. */
+.dialog-char {
+  transition: transform 0.5s ease, opacity 0.5s ease;
+}
+/* Another pose of the same character is showing. */
+.dialog-char.is-hidden { opacity: 0; }
+.dialog-follow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: transform 0.5s ease;
+}
+.dialog-follow > * { pointer-events: auto; }
+.dialog-char.is-speaking,
+.dialog-follow.is-speaking { transform: scale(var(--speaking-zoom)); }
+.dialog-char .is-active { opacity: 0; transition: opacity 0.5s ease; }
+.dialog-char.is-speaking .is-active { opacity: 1; }
+.reduced-motion .dialog-char,
+.reduced-motion .dialog-follow,
+.reduced-motion .dialog-char .is-active { transition: none; }
+/* Crossfade between speakers' backdrops (same as the portal arrival). */
+.pretest-backdrop { transition: opacity 0.5s ease; }
+.reduced-motion .pretest-backdrop { transition: none; }
+.pretest-phone {
+  position: absolute;
+  left: 37.5%;
+  top: 49.699399%;
+  width: 6.25%;
+  height: 10.02004%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+}
+.pretest-phone-light { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.pretest-phone.phone-mia { left: 58.333333%; top: 41.883768%; width: 5.555556%; height: 10.821643%; }
+.pretest-phone-light path {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+/* The phone is always highlighted so the player can go back to it: until it
+   has been clicked it pulses strongly (lit fill + glow); afterwards the border
+   stays faint and the fill keeps a light tint with a barely-there pulse. */
+.pretest-phone path {
+  stroke: #dbffff;
+  stroke-opacity: 0.3;
+  animation: pretest-phone-seen 3.2s ease-in-out infinite;
+}
+.pretest-phone.is-unseen path { stroke-opacity: 1; animation: pretest-phone-glow 1.8s ease-in-out infinite; }
+.pretest-phone { transition: opacity 0.45s ease; }
+/* The friend's emotion pose holds the phone elsewhere: hide the traced glow. */
+.pretest-phone.is-away { opacity: 0; pointer-events: none; }
+/* While answering, the scene is dimmed but the phone stays above it at full
+   opacity; once clicked, it pulses more clearly than its quiet resting state
+   so it still reads against the darker scene. */
+.pretest-phone.is-dimmed:not(.is-unseen) path {
+  stroke-opacity: 0.75;
+  animation: pretest-phone-asking 2.2s ease-in-out infinite;
+}
+/* Post-test: no resting glow or pulse at all; the hover/focus look below is
+   the only highlight. */
+.pretest-phone.is-quiet:not(:hover):not(:focus-visible) path {
+  animation: none;
+  stroke: transparent;
+  fill: transparent;
+  filter: none;
+}
+.pretest-phone:hover path, .pretest-phone:focus-visible path,
+.pretest-phone.is-dimmed:hover path, .pretest-phone.is-dimmed:focus-visible path {
+  animation: none; /* a running pulse would override the hover look */
+  stroke: #fff;
+  stroke-opacity: 1;
+  fill: rgba(190, 255, 255, 0.24);
+  filter: drop-shadow(0 0 4px #a3fcff);
+}
+@keyframes pretest-phone-seen {
+  0%, 100% { fill: rgba(190, 255, 255, 0.08); }
+  50% { fill: rgba(205, 255, 255, 0.24); }
+}
+@keyframes pretest-phone-asking {
+  0%, 100% { fill: rgba(190, 255, 255, 0.12); filter: drop-shadow(0 0 1px rgba(163, 252, 255, 0.5)); }
+  50% { fill: rgba(215, 255, 255, 0.4); filter: drop-shadow(0 0 6px #a3fcff); }
+}
+@keyframes pretest-phone-glow {
+  0%, 100% { fill: rgba(190, 255, 255, 0.06); filter: drop-shadow(0 0 2px #a3fcff); }
+  50% { fill: rgba(220, 255, 255, 0.45); filter: drop-shadow(0 0 6px #a3fcff); }
+}
+
+/* End of the pre-test: the phone is the way forward — a big purple-pink glow
+   behind the handset, the traced outline lit up, and its label beside it. */
+.pretest-phone.is-portal::before {
+  content: '';
+  position: absolute;
+  inset: -90%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 43, 214, 0.55) 0%, rgba(168, 85, 247, 0.35) 38%, transparent 70%);
+  pointer-events: none;
+  animation: pretest-portal-pulse 1.8s ease-in-out infinite;
+}
+.pretest-phone.is-portal path,
+.pretest-phone.is-portal:hover path,
+.pretest-phone.is-portal:focus-visible path {
+  stroke: var(--magenta-light);
+  stroke-opacity: 1;
+  stroke-width: 2;
+  animation: pretest-portal-phone 1.8s ease-in-out infinite;
+}
+.pretest-phone.is-portal:hover::before { animation-duration: 0.9s; }
+@keyframes pretest-portal-pulse {
+  0%, 100% { opacity: 0.7; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+@keyframes pretest-portal-phone {
+  0%, 100% { fill: rgba(255, 138, 232, 0.25); filter: drop-shadow(0 0 6px var(--magenta)) drop-shadow(0 0 14px var(--purple)); }
+  50% { fill: rgba(255, 190, 245, 0.55); filter: drop-shadow(0 0 12px var(--magenta)) drop-shadow(0 0 28px var(--purple)); }
+}
+.reduced-motion .pretest-phone.is-portal::before,
+.reduced-motion .pretest-phone.is-portal path { animation: none; }
+
+/* Scene darkens while the player chooses an answer. It lives inside
+   .pretest-art, below the phone, so the phone's glow stays on top. */
+.pretest-shade {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.42);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+.pretest-shade.is-on { opacity: 1; }
+
+/* ---------- speech band ---------- */
+/* Full-width translucent band framed by two rules that fade out at the ends;
+   the speaker's colour (teal = Max, magenta = Mia) tints rules and name tag. */
+.pretest-speech {
+  --tone: #2fa7a0;
+  --tone-soft: rgba(47, 167, 160, 0.28);
+  --tag-bg: #0f2a31;
+  --tag-ink: #f6d2ff;
+  /* Glitch split colours for the name tag. */
+  --glitch-a: #16f2ff;
+  --glitch-b: #2fffc8;
+  position: absolute;
+  left: 88px;
+  right: 108px;
+  bottom: 30px;
+  min-height: 94px;
+  padding: 18px 120px 20px 112px;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(90deg, transparent, rgba(26, 28, 46, 0.86) 7%, rgba(26, 28, 46, 0.86) 93%, transparent);
+  color: #fff;
+  transition: transform 0.55s cubic-bezier(.2, .8, .25, 1), opacity 0.35s ease;
+  animation: pretest-bubble-in 0.4s ease-out backwards;
+}
+.pretest-speech.is-mia {
+  --tone: #e45cf2;
+  --tone-soft: rgba(228, 92, 242, 0.3);
+  --tag-bg: #2c0f37;
+  --tag-ink: #f6b8ff;
+  --glitch-a: #ff2bd6;
+  --glitch-b: #a855f7;
+}
+.pretest-speech::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--tone) 6%, var(--tone) 94%, transparent);
+}
+/* Room for the answer panel: the band slides up while the player answers. */
+/* --ask-shift is the answer panel's measured height (InPersonTest); 176px is
+   only the fallback for the first frame. */
+.pretest-speech.is-asking { transform: translateY(calc(-1 * var(--ask-shift, 176px))); opacity: 0.6; }
+.pretest-speech.is-leaving { opacity: 0; }
+@keyframes pretest-bubble-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.pretest-speech-name {
+  position: absolute;
+  bottom: 100%;
+  left: 86px;
+  padding: 8px 22px 6px 26px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 3px),
+    var(--tag-bg);
+  box-shadow: 0 0 0 1px var(--tone-soft), 0 0 14px var(--tone-soft), inset 0 0 12px rgba(0, 0, 0, 0.6);
+  color: var(--tag-ink);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  /* Constant chromatic split, plus a neon bloom in the speaker's colour. */
+  text-shadow: -1px 0 var(--glitch-a), 1px 0 var(--glitch-b), 0 0 8px var(--tone-soft);
+  animation: pretest-tag-jitter 7s steps(1) infinite;
+}
+/* Colour-shifted copies that slice through the name in short bursts. */
+.pretest-speech-name::before,
+.pretest-speech-name::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  text-shadow: none;
+  pointer-events: none;
+  clip-path: inset(0 0 100% 0); /* hidden unless a burst reveals a slice */
+  opacity: 0.55;
+}
+.pretest-speech-name::before { color: var(--glitch-a); animation: pretest-tag-slice-a 7s steps(1) infinite; }
+.pretest-speech-name::after { color: var(--glitch-b); animation: pretest-tag-slice-b 7s steps(1) .08s infinite; }
+/* One brief, small burst per 7s cycle (~0.2s), so the tag stays calm most of the time. */
+@keyframes pretest-tag-jitter {
+  0%, 96%, 100% { transform: none; }
+  97% { transform: translateX(-2px); }
+  98% { transform: translateX(1px); }
+}
+@keyframes pretest-tag-slice-a {
+  0%, 96%, 99%, 100% { clip-path: inset(0 0 100% 0); transform: none; }
+  97% { clip-path: inset(20% 0 55% 0); transform: translateX(-3px); }
+  98% { clip-path: inset(60% 0 15% 0); transform: translateX(2px); }
+}
+@keyframes pretest-tag-slice-b {
+  0%, 96%, 99%, 100% { clip-path: inset(0 0 100% 0); transform: none; }
+  97% { clip-path: inset(55% 0 20% 0); transform: translateX(3px); }
+}
+.pretest-speech.is-mia .pretest-speech-name { left: auto; right: 58px; }
+
+.pretest-line { margin: 0; font-family: var(--font-neogrotesk); font-size: 20px; line-height: 1.3; letter-spacing: 0; }
+.pretest-line-pending { visibility: hidden; }
+
+/* Bottom rule = reading-time line: a faint track that fills in the speaker's colour. */
+.pretest-reading-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--tone-soft) 6%, var(--tone-soft) 94%, transparent);
+  pointer-events: none;
+}
+.pretest-reading-progress {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--tone) 6%);
+  transition: width 0.05s linear;
+}
+
+/* ---------- answer panel ---------- */
+.pretest-choices {
+  --choice-frame: #e040f5;
+  --choice-tab-ink: #12001a;
+  --choice-hover: rgba(70, 12, 84, 0.96);
+  --choice-chosen: rgba(110, 18, 130, 0.96);
+  position: absolute;
+  left: 88px;
+  right: 108px;
+  bottom: 12px;
+  animation: pretest-choices-in 0.45s cubic-bezier(.2, .8, .25, 1) 0.22s backwards;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.pretest-choices.is-max {
+  --choice-frame: #2fa7a0;
+  --choice-tab-ink: #001a17;
+  --choice-hover: rgba(12, 70, 67, 0.96);
+  --choice-chosen: rgba(18, 110, 104, 0.96);
+}
+.pretest-choices.is-leaving { opacity: 0; transform: translateY(10px); }
+@keyframes pretest-choices-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.pretest-choices-tab {
+  display: table;
+  padding: 6px 12px 4px;
+  background: var(--choice-frame);
+  color: var(--choice-tab-ink);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+/* The player's colour frames the answers, including the inner rules. */
+.pretest-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(70px, auto));
+  grid-auto-flow: column;
+  gap: 2px;
+  padding: 3px 14px 3px;
+  background: var(--choice-frame);
+}
+.pretest-option {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 0;
+  background: #050308;
+  color: #e9e6ef;
+  text-align: left;
+  font-family: var(--font-neogrotesk);
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.pretest-option:hover:not(:disabled) { background: var(--choice-hover); color: #fff; }
+.pretest-option:disabled { cursor: default; }
+.pretest-option.is-chosen { background: var(--choice-chosen); color: #fff; }
+
+/* Final-turn actions reuse the panel slot. */
+.pretest-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; }
+.pretest-actions .btn {
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 0;
+  background: rgba(0, 0, 0, 0.88);
+  color: #fff;
+  font-family: inherit;
+  letter-spacing: 0;
+  box-shadow: none;
+}
+
+.pretest-option:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.pretest-phone-view {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: #090b10;
+}
+.pretest-phone-view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* Phone image + live ad text (PhoneAd), fitted like object-fit: contain. */
+.pretest-phone-view .phone-ad { height: 100%; }
+/* Look + size: shared .close-btn (CloseButton). Only its spot here. */
+.pretest-phone-close { position: absolute; top: 16px; right: 20px; }
+.reduced-motion .pretest-phone path { animation: none; fill: rgba(190, 255, 255, 0.12); }
+.reduced-motion .pretest-phone.is-unseen path {
+  animation: none;
+  fill: rgba(190, 255, 255, 0.2);
+  filter: drop-shadow(0 0 4px #a3fcff);
+}
+.reduced-motion .pretest-speech,
+.reduced-motion .pretest-choices,
+.reduced-motion .pretest-shade { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .pretest-phone path { animation: none; fill: rgba(190, 255, 255, 0.12); }
+  .pretest-phone.is-unseen path { animation: none; fill: rgba(190, 255, 255, 0.2); filter: drop-shadow(0 0 4px #a3fcff); }
+  .pretest-speech, .pretest-choices, .pretest-shade { transition: none; animation: none; }
+  .pretest-speech-name, .pretest-speech-name::before, .pretest-speech-name::after { animation: none; }
+}
+
+/* ---------- Back / Next (DialogNav) ----------
+   Square icon buttons just outside the speech band, level with its bottom
+   edge: Back in the left margin, Next in the right one — whoever is speaking.
+   On a tour caption they hang below the box, at its two bottom corners. */
+.dlg-nav {
+  --nav-size: 44px;
+  --nav-gap: 10px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+  z-index: 3;
+}
+.dlg-nav-btn {
+  position: absolute;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: var(--nav-size);
+  height: var(--nav-size);
+  padding: 0;
+  border: 1px solid var(--tone-soft, rgba(255, 255, 255, 0.3));
+  border-radius: 0;
+  background: rgba(8, 10, 22, 0.82);
+  color: #e9e6ef;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+.dlg-nav-prev { right: calc(100% + var(--nav-gap)); }
+.dlg-nav-next { left: calc(100% + var(--nav-gap)); }
+.dlg-nav.is-caption .dlg-nav-btn { bottom: auto; top: var(--nav-gap); }
+.dlg-nav.is-caption .dlg-nav-prev { left: auto; right: calc(var(--nav-size) + var(--nav-gap)); }
+.dlg-nav.is-caption .dlg-nav-next { left: auto; right: 0; }
+.dlg-nav-btn svg { width: 45%; height: 45%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.dlg-nav-btn:hover:not(:disabled) { color: #fff; border-color: var(--tone, #16f2ff); box-shadow: 0 0 10px var(--tone-soft, rgba(22, 242, 255, 0.3)); }
+.dlg-nav-btn:focus-visible { outline: 2px solid var(--tone, #16f2ff); outline-offset: 2px; }
+.dlg-nav-btn:disabled { opacity: 0.35; cursor: default; }
+/* Next is the way forward: lit in the speaker's colour, and fades in when the
+   reading time runs out. */
+.dlg-nav-next:not(:disabled) { border-color: var(--tone, #16f2ff); color: #fff; box-shadow: 0 0 8px var(--tone-soft, rgba(22, 242, 255, 0.3)); animation: dlg-nav-in 0.3s ease-out; }
+@keyframes dlg-nav-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dlg-nav-next { animation: none; } }
+
+/* Mobile breakpoint (see styles/global.css): the chat lines and answer
+   choices are sized in px, so boost them explicitly. */
+@media (max-width: 1180px) {
+  /* Back / Next become round touch targets, 46 real screen px whatever the
+     stage's scale; the speech band's side margins widen to hold them. */
+  .dlg-nav { --nav-size: calc(46px / var(--stage-scale, 1)); --nav-gap: calc(8px / var(--stage-scale, 1)); }
+  .dlg-nav-btn { border-width: calc(2px / var(--stage-scale, 1)); border-radius: 999px; }
+  .pretest-speech {
+    left: max(88px, var(--nav-margin));
+    right: max(108px, var(--nav-margin));
+    --nav-margin: calc(62px / var(--stage-scale, 1));
+  }
+
+  /* Dialogue lines and answer options read 8% larger on phones. */
+  .pretest-line { font-size: calc(20px * 1.08 * var(--text-boost, 1)); }
+  .pretest-option { font-size: calc(20px * 1.08 * var(--text-boost, 1)); }
+  /* The answer panel spans the whole width, 8px from the edges. */
+  .pretest-choices { left: 8px; right: 8px; bottom: 8px; }
+}

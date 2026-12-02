@@ -1,0 +1,1244 @@
+/* ============================================================
+   Algorithm Control Room — Puzzle 3 (personalization).
+   Accent: CYAN. Uses only tokens/utilities from global.css.
+   ============================================================ */
+
+/* ---------- shared prompt bits ---------- */
+.ar-choice-head .game-prompt {
+  margin-top: 8px;
+}
+
+/* =========================================================
+   PHASE: DOOR — the sealed control-room entrance (image bg)
+   The door + mounted keypad come from the background image; only the
+   keypad has a hit target, aligned with the background's cover sizing.
+   ========================================================= */
+.ar-door-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 0 0;
+  text-align: center;
+}
+.ar-door-head {
+  position: relative;
+  z-index: 1;
+  max-width: 620px;
+  margin: 0 16px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: rgba(6, 10, 24, 0.72);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(2px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  @media (max-width: 1180px) {
+    max-width: 740px;
+  }
+}
+.ar-prompt {
+  @media (max-width: 1180px) {
+    font-size: 1.2rem;
+  }
+}
+
+.ar-door-keypad-map {
+  position: absolute;
+  /* Match the fixed stage, including scene padding and the body's max-width. */
+  left: calc(50% - 640px);
+  top: -12px;
+  width: 1280px;
+  height: calc(100% + 28px);
+  pointer-events: none;
+  overflow: visible;
+}
+/* the background image's pixel box, centred; DoorKeypadMap scales it to cover */
+.ar-door-keypad-art {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1372px;
+  height: 768px;
+  margin: -384px 0 0 -686px;
+  transform-origin: 50% 50%;
+}
+/* hotspot over the pictured keypad, in image px */
+.ar-door-keypad {
+  position: absolute;
+  left: 826px;
+  top: 317px;
+  display: block;
+  width: 65px;
+  height: 77px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  outline: none;
+}
+/* Light the complete pictured panel, including its frame, using the original
+   artwork rather than drawing a separate border over it. */
+.ar-door-keypad::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--keypad-image);
+  background-size: 1372px 768px;
+  background-position: -826px -317px;
+  background-repeat: no-repeat;
+  mix-blend-mode: screen;
+  border-radius: 4px;
+  filter: brightness(1.8);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.ar-door-keypad:hover::before,
+.ar-door-keypad:focus-visible::before {
+  opacity: 0.85;
+}
+/* Phones can't hover: pulse the panel so players spot it. On touch screens,
+   narrow (phone-width) windows, and the game's own phone mode. Deliberately
+   loud: the panel flares cyan→magenta and a neon ring ripples outward. */
+.ar-door-keypad::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 8px;
+  border: 3px solid var(--cyan);
+  opacity: 0;
+  pointer-events: none;
+}
+.ar-door-keypad.pulse::before {
+  animation: ar-keypad-pulse 1.4s ease-in-out infinite;
+}
+.ar-door-keypad.pulse::after {
+  animation: ar-keypad-ring 1.4s ease-out infinite;
+}
+@media (hover: none), (max-width: 1180px) {
+  .ar-door-keypad::before {
+    animation: ar-keypad-pulse 1.4s ease-in-out infinite;
+  }
+  .ar-door-keypad::after {
+    animation: ar-keypad-ring 1.4s ease-out infinite;
+  }
+}
+@keyframes ar-keypad-pulse {
+  0%,
+  100% {
+    opacity: 0.2;
+    filter: brightness(1.8) drop-shadow(0 0 0 transparent);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(2.6) saturate(1.8) drop-shadow(0 0 10px var(--cyan))
+      drop-shadow(0 0 24px var(--magenta));
+  }
+}
+/* neon ring: swells out from the panel while fading, cyan turning magenta */
+@keyframes ar-keypad-ring {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    border-color: var(--cyan);
+    box-shadow:
+      0 0 12px var(--cyan),
+      inset 0 0 10px var(--cyan);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+    border-color: var(--magenta);
+    box-shadow:
+      0 0 26px var(--magenta),
+      inset 0 0 14px var(--magenta);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ar-door-keypad::before,
+  .ar-door-keypad::after {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* =========================================================
+   PHASE: UNLOCK — keypad terminal
+   ========================================================= */
+.ar-unlock {
+  position: relative; /* containing block for .ar-debug-skip */
+  display: flex;
+  justify-content: center;
+}
+/* DEBUG ONLY: the "skip keypad" shortcut. Top-right so it never sits over the
+   pictured keypad or the back arrow. */
+.ar-debug-skip {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  z-index: 20;
+}
+
+.ar-keypad-back {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  width: 64px;
+  height: 48px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(94, 171, 210, 0.4);
+  border-radius: 10px;
+  color: #a8dfff;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 38, 58, 0.94),
+    rgba(8, 15, 28, 0.94)
+  );
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition:
+    color 0.18s,
+    border-color 0.18s,
+    background 0.18s;
+}
+.ar-keypad-back svg {
+  display: block;
+  width: 32px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ar-keypad-back:hover:not(:disabled),
+.ar-keypad-back:active:not(:disabled) {
+  transform: none;
+  color: #d7f3ff;
+  border-color: #79c6eb;
+  background: rgba(26, 52, 76, 0.96);
+}
+.ar-keypad-back:focus-visible {
+  outline: 2px solid #79c6eb;
+  outline-offset: 3px;
+}
+.ar-terminal {
+  width: 100%;
+  max-width: 420px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  /* Scaled to fit inside the panel screen in the background image. */
+  transform: scale(0.9);
+  transform-origin: center;
+}
+/* Mobile (≤1180px, = settings.mobile.breakpoint): 25% bigger (0.9 × 1.25) so
+   the keys are easier to hit with a finger. */
+@media (max-width: 1180px) {
+  .ar-terminal {
+    transform: scale(1.125);
+  }
+}
+.ar-term-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ar-term-prompt {
+  text-align: center;
+}
+
+.ar-code-display {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.ar-cell {
+  width: 44px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 1.6rem;
+  color: var(--cyan);
+  background: rgba(4, 8, 20, 0.9);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.ar-cell.filled {
+  border-color: var(--cyan);
+  box-shadow: var(--glow-cyan);
+}
+/* Access feedback: the whole code readout goes red on deny, green on grant. */
+.ar-code-display.err .ar-cell {
+  border-color: var(--red);
+  color: var(--red);
+}
+.ar-code-display.ok .ar-cell {
+  border-color: var(--green);
+  color: var(--green);
+  box-shadow: 0 0 12px var(--green);
+}
+
+/* The access light in the terminal header. */
+.ar-access {
+  display: inline-flex;
+  align-items: center;
+}
+.ar-access-led {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--line);
+  transition:
+    background 0.15s,
+    box-shadow 0.15s,
+    border-color 0.15s;
+}
+.ar-access.wrong .ar-access-led {
+  background: var(--red);
+  border-color: var(--red);
+  box-shadow: 0 0 16px var(--red);
+  animation: ar-led-blink 0.4s steps(1, end) 3;
+}
+.ar-access.ok .ar-access-led {
+  background: var(--green);
+  border-color: var(--green);
+  box-shadow: 0 0 18px var(--green);
+}
+@keyframes ar-led-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.ar-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.ar-key {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  padding: 14px 0;
+  color: var(--text);
+  background: rgba(20, 26, 54, 0.7);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    transform 0.1s,
+    box-shadow 0.2s,
+    background 0.2s,
+    border-color 0.2s;
+}
+.ar-key:hover {
+  border-color: var(--cyan);
+  background: rgba(22, 242, 255, 0.12);
+}
+.ar-key:active {
+  transform: translateY(2px);
+}
+.ar-key.alt {
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.ar-hint {
+  text-align: center;
+  margin: 0;
+}
+
+/* =========================================================
+   PHASE: CHOICE — the privacy trade-off
+   ========================================================= */
+.ar-choice {
+  max-width: 820px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.ar-choice-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.ar-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+@media (max-width: 620px) {
+  .ar-options {
+    grid-template-columns: 1fr;
+  }
+}
+.ar-option {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+}
+.ar-option:hover {
+  transform: translateY(-3px);
+  border-color: var(--cyan);
+}
+.ar-option.picked {
+  border-color: var(--cyan);
+  box-shadow: var(--glow-cyan);
+  background: rgba(22, 242, 255, 0.06);
+}
+.ar-opt-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  color: var(--cyan);
+  text-transform: uppercase;
+}
+.ar-opt-icon {
+  font-size: 2.4rem;
+  line-height: 1;
+}
+.ar-opt-text {
+  font-size: 1rem;
+}
+.ar-opt-text b {
+  color: var(--cyan);
+}
+
+.ar-choice-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* =========================================================
+   PHASE: EQUATIONS — the targeting computer
+   Sized to fit the fixed scene (~1280 x ~560) with NO scroll:
+   compact rows + tray, all visible at once.
+   ========================================================= */
+.ar-eq {
+  max-width: 1160px;
+  width: 100%;
+  margin: 0 auto;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ar-eq-head {
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* column headings sit above the rows, aligned with the grid columns */
+.ar-eq-cols {
+  display: grid;
+  grid-template-columns: 1fr 18px 1fr 18px 1fr 22px minmax(140px, 0.85fr);
+  gap: 8px;
+  padding: 0 12px;
+}
+.ar-col-head {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
+}
+.ar-col-head:nth-child(1) {
+  grid-column: 1;
+}
+.ar-col-head:nth-child(2) {
+  grid-column: 3;
+}
+.ar-col-head:nth-child(3) {
+  grid-column: 5;
+}
+.ar-col-head.result {
+  grid-column: 7;
+  color: var(--cyan);
+}
+
+.ar-eq-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ar-row {
+  display: grid;
+  grid-template-columns: 1fr 18px 1fr 18px 1fr 22px minmax(140px, 0.85fr);
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s;
+}
+.ar-row.done {
+  border-color: var(--green);
+  box-shadow: var(--glow-green);
+  background: rgba(43, 255, 136, 0.05);
+}
+.ar-row.reject {
+  border-color: var(--red);
+  box-shadow: var(--glow-red);
+  animation: shake 0.4s ease;
+}
+.ar-row.wrong {
+  border-color: var(--red);
+  box-shadow: var(--glow-red);
+  background: rgba(255, 59, 92, 0.05);
+}
+.ar-row.wrong .ar-tile.slot.filled {
+  border-color: var(--red);
+  background: rgba(255, 59, 92, 0.08);
+}
+
+/* Run-the-algorithm controls */
+.ar-run {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.ar-run-banner {
+  width: 100%;
+  max-width: 620px;
+  text-align: center;
+}
+
+.ar-slot-wrap {
+  display: contents;
+}
+
+/* a factor / data tile — used for locked slots, filled slots and the tray */
+.ar-tile {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  width: 100%;
+  min-height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: rgba(10, 14, 30, 0.7);
+  color: var(--text);
+  text-align: left;
+  font-family: var(--font-ui);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+}
+.ar-tile-icon {
+  font-size: 1.2rem;
+  line-height: 1;
+  flex: none;
+}
+
+.ar-tile.locked {
+  border-style: dashed;
+  border-color: rgba(120, 160, 255, 0.3);
+  color: var(--muted);
+  box-shadow: none;
+}
+
+/* the empty blank slot (DropZone) the player fills */
+.ar-tile.slot {
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+  padding: 0;
+  overflow: hidden;
+}
+.ar-tile.slot.empty {
+  border-style: dashed;
+  border-color: var(--cyan);
+  color: var(--dim);
+  justify-content: center;
+  box-shadow: none;
+}
+/* hovered while dragging a tile over it */
+.ar-tile.slot.is-over,
+.ar-tile.slot.dnd-can-drop {
+  box-shadow: var(--glow-cyan);
+  background: rgba(22, 242, 255, 0.1);
+  border-style: solid;
+}
+.ar-tile.slot.filled {
+  border-color: var(--cyan);
+  background: rgba(22, 242, 255, 0.06);
+}
+.ar-row.done .ar-tile.slot.filled {
+  border-color: var(--green);
+  background: rgba(43, 255, 136, 0.08);
+}
+.ar-slot-ph {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  letter-spacing: 0.04em;
+}
+
+/* the placed tile (Draggable) sits flush inside the slot */
+.ar-tile-inner {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 38px;
+  padding: 5px 10px;
+}
+
+/* operators */
+.ar-op {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--muted);
+  text-align: center;
+  justify-self: center;
+}
+.ar-op.eq {
+  color: var(--cyan);
+}
+
+/* the resulting targeted ad */
+.ar-ad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 5px 8px;
+  min-height: 40px;
+  height: 140px;
+  width: 200px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: rgba(4, 8, 20, 0.7);
+  text-align: center;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s,
+    background 0.25s;
+}
+.ar-ad-icon {
+  font-size: 1.45rem;
+  line-height: 1;
+  filter: grayscale(0.6) brightness(0.7);
+  transition: filter 0.25s;
+}
+.ar-ad-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: rgb(255, 255, 255);
+  background: rgb(32, 30, 54, 0.8);
+  font-weight: normal;
+  justify-self: flex-end;
+  line-height: 1;
+  letter-spacing: 0.05rem;
+  padding: 0.2rem 0.4rem;
+  border-radius: 3px;
+}
+.ar-ad.active {
+  border-color: var(--green);
+  box-shadow: var(--glow-green);
+  background: rgba(43, 255, 136, 0.08);
+}
+.ar-ad.active .ar-ad-icon {
+  filter: none;
+}
+.ar-ad.active .ar-ad-label {
+  color: var(--text);
+}
+.ar-ad-flag {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  color: var(--green);
+  animation: pulse-glow 1.6s ease-in-out infinite;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* ---------- shared tray ---------- */
+.ar-tray {
+  padding: 6px 12px 7px;
+  border-radius: var(--radius);
+  border: 1px dashed var(--line);
+  background: rgba(4, 8, 20, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ar-tray-label {
+  letter-spacing: 0.1em;
+}
+.ar-tray-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ar-tile.tray {
+  width: auto;
+  min-width: 138px;
+  flex: 0 1 auto;
+  transition:
+    transform 0.12s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+}
+.ar-tile.tray:hover {
+  transform: translateY(-2px);
+  border-color: var(--cyan);
+  box-shadow: var(--glow-cyan);
+}
+
+/* ---------- profile reveal ---------- */
+.ar-reveal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.ar-profile {
+  max-width: 760px;
+  padding: 12px 16px;
+}
+.ar-profile-title {
+  font-family: var(--font-retro);
+  font-size: 1.1rem;
+  letter-spacing: 0.18em;
+  color: var(--cyan);
+  text-shadow: 0 0 10px rgba(22, 242, 255, 0.5);
+  margin-bottom: 6px;
+  margin-top: 0.8rem;
+  font-weight: 800;
+}
+.ar-profile p {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.35;
+  margin-bottom: 0.8rem;
+}
+.ar-profile b {
+  color: var(--cyan);
+}
+.ar-final-lesson {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  max-width: 640px;
+  padding: 13px 18px;
+  border: 1px solid var(--cyan);
+  background: rgba(8, 20, 38, 0.9);
+  color: var(--text);
+  font-size: 0.82rem;
+  line-height: 1.3;
+  box-shadow:
+    var(--glow-cyan),
+    0 12px 26px rgba(0, 0, 0, 0.38);
+  animation: ar-lesson-pop 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+.ar-final-lesson-label {
+  color: var(--cyan);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+}
+@keyframes ar-lesson-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* compact learn callout so everything fits the fixed scene */
+.ar-eq .learn {
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+/* ---------- Control-room stations (RoomNav) ---------- */
+.ar-station {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.ar-mini-prompt {
+  text-align: center;
+}
+
+/* ---------- One-equation-at-a-time stepper ---------- */
+.ar-step-badge {
+  color: var(--cyan);
+  letter-spacing: 0.08em;
+}
+.ar-step {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(160px, 1fr);
+  align-items: start;
+  justify-items: center;
+  gap: 18px;
+}
+
+.ar-equation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  width: 100%;
+  max-width: 1000px;
+  padding: 28px 24px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: rgba(8, 12, 26, 0.55);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+  @media (max-width: 1180px) {
+    max-width: 1100px;
+
+    justify-content: flex-end;
+    align-items: flex-end;
+    justify-content: center;
+  }
+}
+.ar-equation.solved {
+  border-color: var(--green);
+  box-shadow: var(--glow-green);
+  @media (max-width: 1180px) {
+    align-items: self-start;
+  }
+}
+.ar-equation.wrong {
+  border-color: var(--red);
+  box-shadow: var(--glow-red);
+  animation: shake 0.4s ease;
+}
+.ar-equation .ar-slot-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.ar-col-tag {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.ar-equation > .ar-op {
+  align-self: center;
+  margin-top: 14px;
+}
+
+/* Bigger, auto-width, stacked tiles for the single focused equation. */
+.ar-equation .ar-tile,
+.ar-opts-tiles .ar-tile.tray {
+  width: auto;
+  min-width: 140px;
+  /* 190, no 168: la ecuación 2 es la única cuyos dos términos visibles son
+     largos (las otras llevan siempre un dato demográfico corto), y en español
+     son 30 y 26 caracteres donde el inglés tiene 27. A 168px la etiqueta
+     necesitaba una línea más y la fila quedaba descuadrada. La fila tiene
+     holgura: cabía en 845 de 900px, y ahora el máximo sube a 1000. */
+  max-width: 190px;
+  min-height: 116px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  @media (max-width: 1180px) {
+    min-width: 190px;
+    max-width: 200px;
+    min-height: 160px;
+  }
+}
+.ar-equation .ar-tile-icon,
+.ar-opts-tiles .ar-tile-icon {
+  font-size: 2rem;
+}
+.ar-equation .ar-tile-label,
+.ar-opts-tiles .ar-tile-label {
+  font-size: 0.94rem;
+  line-height: 1.17;
+}
+.ar-equation .ar-tile.slot .ar-tile-inner {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+}
+.ar-equation .ar-ad {
+  min-width: 128px;
+  /* Era la única ficha sin tope, así que un nombre de anuncio largo la
+     estiraba y se comía el ancho de los términos. */
+  max-width: 190px;
+  @media (max-width: 1180px) {
+    min-width: 260px;
+    min-height: 160px;
+  }
+}
+.ar-equation.solved .ar-tile.slot.filled {
+  border-color: var(--green);
+  background: rgba(43, 255, 136, 0.08);
+}
+
+/* Tile options to choose from */
+.ar-opts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+.ar-opts-hint {
+  text-align: center;
+  font-size: 0.9rem;
+}
+.ar-opts-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+}
+.ar-wrong {
+  margin: 0;
+}
+
+/* Reflection after each equation */
+.ar-reflection {
+  width: 100%;
+  max-width: 820px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 22px 26px;
+  border-radius: var(--radius);
+  background: rgba(8, 12, 26, 0.94);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+}
+.ar-reflect-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--cyan);
+  font-size: 1.2rem;
+}
+.ar-reflect-text {
+  margin: 0;
+  line-height: 1.45;
+  color: var(--text);
+  font-size: 1rem;
+  text-align: left;
+}
+.ar-reflection .btn {
+  align-self: flex-end;
+}
+
+/* Final reconstructed-profile screen — MOBILE (and the shared bits): the
+   report with a Next button, then the profile panel (.ar-profile-pop) in its
+   place. */
+.ar-final {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+}
+.ar-profile-pop {
+  width: 100%;
+  max-width: 640px;
+  padding: 20px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.ar-profile-text.t-sm {
+  @media (max-width: 1180px) {
+    font-size: 26px;
+  }
+}
+.ar-profile-pop .ar-profile {
+  max-width: none;
+  padding: 0;
+}
+.ar-profile-pop .ar-profile-title {
+  margin-top: 0;
+  @media (max-width: 1180px) {
+    margin-bottom: 12px;
+    font-size: 1.6rem
+  }
+}
+@media (max-width: 1180px) {
+  .ar-profile-pop {
+    max-width: 900px;
+  }
+}
+.ar-final .ar-term-screen {
+  max-width: 700px;
+  @media (max-width: 1180px) {
+    max-width: 900px;
+  }
+}
+/* Mobile: the Next button sits under the report; after Next the profile
+   panel takes the report's place (centred, no overlay). */
+.ar-final.ar-final-mobile {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.ar-final-next {
+  flex: none;
+}
+/* Final screen — DESKTOP (AlgorithmRoom renders .ar-final-desktop only above
+   the mobile breakpoint): ONE panel with the same look as the terminal
+   (.panel.clip.panel-glow-cyan), split 65/35 by a subtle line.
+   Left: the ad-output terminal, on a darker ground. Right: the profile title
+   above its text, then the button. Nothing overlays anything. */
+.ar-final.ar-final-desktop {
+  align-items: center;
+}
+.ar-final-box {
+  width: 100%;
+  max-width: 1180px;
+  display: grid;
+  grid-template-columns: 63fr 37fr; /* terminal 65% · text 35% */
+  overflow: hidden; /* the darker half follows the panel's rounded corners */
+}
+.ar-final-term {
+  min-width: 0;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(2, 4, 14, 0.55); /* darker than the text half */
+  border-right: 1px solid var(--line); /* the subtle divider */
+}
+.ar-final-side {
+  min-width: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 20px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 14px;
+  /* Holds its place before the text fades in, so the panel doesn't resize. */
+  visibility: hidden;
+}
+.ar-final-side.is-open {
+  visibility: visible;
+}
+.ar-final-title {
+  margin: 0;
+}
+.ar-final-text {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.45;
+}
+.ar-final-text b {
+  color: var(--cyan);
+}
+/* Station 2 — Data Wall */
+.ar-datawall {
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.ar-dw-panel {
+  width: 100%;
+  max-width: 640px;
+  padding: 16px 20px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(22, 242, 255, 0.03) 0 2px,
+      transparent 2px 22px
+    ),
+    var(--panel);
+}
+.ar-dw-title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  letter-spacing: 0.18em;
+  margin-bottom: 0.3rem;
+  font-weight: 800;
+  text-align: center;
+  color: var(--cyan);
+  text-shadow: 0 0 10px rgba(22, 242, 255, 0.5);
+}
+.ar-dw-sub {
+  margin: 4px 0 10px;
+}
+.ar-dw-feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.ar-dw-feed li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: #cfe0ff;
+  animation: ar-dw-in 0.4s ease both;
+}
+.ar-dw-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: var(--glow-cyan);
+  flex: none;
+}
+@keyframes ar-dw-in {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.ar-dw-learn {
+  max-width: 640px;
+}
+
+/* Station 3 — Ad Terminal (note: distinct class from the unlock .ar-terminal) */
+.ar-adterminal {
+  align-items: center;
+  justify-content: center;
+}
+.ar-term-screen {
+  width: 100%;
+  max-width: 680px;
+  padding: 16px 20px;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+.ar-term-idle {
+  text-align: center;
+  font-size: 0.95rem;
+  margin: 0;
+}
+.ar-term-screen .ar-reveal {
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.ar-term-screen .ar-profile {
+  max-width: none;
+  padding: 0;
+}
+
+/* When the reveal is showing, the profile + learn callout would overflow;
+   drop the learn callout to keep the whole phase on one screen. */
+.ar-eq:has(.ar-reveal) .learn {
+  display: none;
+}
+
+.ar-feedback {
+  width: 100%;
+  max-width: 900px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px 20px;
+  padding: 16px 20px;
+  @media (max-width: 1180px) {
+    max-width: 1100px;
+  }
+}
+.ar-feedback h3 {
+  grid-column: 1 / -1;
+  color: var(--cyan);
+  margin: 0;
+  font-size: 1.2rem;
+  font-family: var(--font-retro);
+  @media (max-width: 1180px) {
+    font-size: 1.4rem;
+  }
+}
+/* .ar-feedback p { line-height: 1.45; margin: 0; font-size: 0.88rem; } */
+.ar-feedback-lesson {
+  border-left: 3px solid var(--cyan);
+  padding-left: 16px;
+  margin: 6px 0;
+  @media (max-width: 1180px) {
+    font-size: 26px;
+  }
+}
+.ar-feedback .btn {
+  grid-column: 1 / -1;
+  justify-self: end;
+}

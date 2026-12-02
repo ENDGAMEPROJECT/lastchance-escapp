@@ -1,0 +1,33 @@
+name: Checks
+
+# The game is distributed by uploading a ZIP to Escapp (`npm run package`),
+# not by publishing a website: a build with no escape room behind it has no
+# participant to validate and renders nothing. So this workflow verifies the
+# build instead of deploying it — the GitHub Pages deploy the standalone
+# version used has been removed.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # i18n keys resolve, every Escapp puzzle's solution is still derivable
+      # from the content in every language, catalogued images exist, and it builds.
+      - name: Run checks
+        run: npm run check:all

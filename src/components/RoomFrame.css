@@ -1,0 +1,277 @@
+.room-scene { position: relative; }
+
+.room-scene > :not(.bg-slot):not(.bg-blackout):not(.room-cleared-overlay):not(.room-brief-back):not(.is-review) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Lights-out overlay over the background image; it sits above .bg-slot while
+  remaining below the room content. */
+.bg-blackout {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: rgba(2, 3, 10, 0.72);
+  animation: bg-blackout-in 0.35s ease both;
+}
+@keyframes bg-blackout-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Briefing (shown on room entry) ---------- */
+.room-briefing {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+.briefing-card {
+  max-width: 600px;
+  width: 100%;
+  text-align: center;
+  padding: 26px 32px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.briefing-icon {
+  font-size: 3rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 16px currentColor);
+  margin-bottom: 2px;
+}
+.briefing-title { font-family: var(--font-display); font-size: 1.85rem; margin: 2px 0; }
+.briefing-text { font-size: 1.02rem; line-height: 1.5; max-width: 500px; margin: 4px 0 0; }
+/* The room intro/description reads bright white (override the muted utility)
+   for legibility over the busy scene backgrounds — or dark ink when the card
+   is a light panel. */
+.briefing-card .briefing-text,
+.room-header p { color: #fff; }
+.briefing-card.panel-light .briefing-text { color: #16233d; }
+.briefing-begin { margin-top: 14px; animation: pulse-glow 2.6s ease-in-out infinite; }
+
+/* ---------- Back to the briefing (during play) ----------
+   Reopens the instructions card. The puzzle stays mounted but hidden
+   (visibility, so its layout and measurements are kept) and the card is laid
+   over the scene in its place. Doubled class beats the generic
+   '.room-scene > :not(...)' relative/z-index rule above. */
+.room-scene.room-scene > .room-briefing.is-review { position: absolute; inset: 0; z-index: 5; }
+.room-scene .room-body.is-hidden { visibility: hidden; }
+.room-scene.room-scene > .room-brief-back {
+  position: absolute;
+  top: 12px;
+  left: 30px;
+  z-index: 6;
+  width: 56px;
+  height: 44px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(94, 171, 210, 0.4);
+  border-radius: 10px;
+  color: #a8dfff;
+  background: linear-gradient(180deg, rgba(22, 38, 58, 0.94), rgba(8, 15, 28, 0.94));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition: color 0.18s, border-color 0.18s, background 0.18s;
+}
+.room-brief-back svg {
+  display: block;
+  width: 28px;
+  height: 21px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.room-brief-back:hover,
+.room-brief-back:active { color: #d7f3ff; border-color: #79c6eb; background: rgba(26, 52, 76, 0.96); }
+.room-brief-back:focus-visible { outline: 2px solid #79c6eb; outline-offset: 3px; }
+@media (max-width: 1180px) {
+  .room-scene.room-scene > .room-brief-back { width: 72px; height: 56px; }
+  .room-brief-back svg { width: 36px; height: 27px; }
+}
+
+.swap-in { animation: scene-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* Body fills the remaining scene height; rooms compose to fit it. */
+.room-scene .room-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* A modal reward reveal over the room, within the scaled stage. */
+.room-cleared-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 24px;
+  background: rgba(0, 0, 0, 0.5);
+}
+.room-cleared {
+  width: 100%;
+  max-width: 720px;
+  max-height: 100%;
+  overflow-y: auto;
+  border: 1px solid rgba(43, 255, 136, 0.7);
+  border-radius: 18px;
+  background: #0a1520;
+  box-shadow: 0 0 0 1px rgba(43, 255, 136, 0.12), 0 0 42px rgba(43, 255, 136, 0.18), 0 24px 70px rgba(0, 0, 0, 0.8);
+  animation: cleared-reveal 0.3s ease both;
+}
+@keyframes cleared-reveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.cleared-summary { padding: 24px 36px; text-align: center;
+@media (max-width: 1180px) {
+  gap: 16px
+} }
+.cleared-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--green);
+  background: rgba(43, 255, 136, 0.12);
+  color: var(--green);
+  box-shadow: var(--glow-green);
+}
+.cleared-badge svg, .reward-collected-tick {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.cleared-title { margin: 0; font-family: var(--font-display); color: var(--green); font-size: 2.1rem; line-height: 1.2; }
+.cleared-text { max-width: 580px; margin: 12px auto 0; color: #dce6ef; font-size: 0.9rem; line-height: 1.5; }
+.cleared-reward {
+ display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    padding: 22px 32px;
+    margin: 0 24px 24px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 185, 43, 0.28);
+    background: #282038;
+}
+.reward-art {
+  width: 160px;
+  height: 160px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  transform: rotate(-5deg)
+}
+.reward-icon { font-size: 4rem; }
+.reward-info { min-width: 0; }
+.reward-eyebrow { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber); }
+.reward-name { margin: 0px 0 8px; font-family: var(--font-retro); color: #fff; font-size: 1.5rem; line-height: 1.3; }
+.reward-desc { margin: 0 0 14px; color: #c5bdd4; font-size: 0.8rem; line-height: 1.45; }
+.reward-collect { display: inline-flex; align-items: center; justify-content: center; gap: 12px; max-width: 100%; white-space: normal; }
+.reward-collect:disabled { opacity: 1; cursor: default; background: rgba(43, 255, 136, 0.1); border-color: var(--green); color: var(--green); box-shadow: none; }
+/* GateButton wraps tick + text in .gate-btn-label, so lay out THAT span:
+   tick and text centred on one line with a clear gap between them. */
+.reward-collect > .gate-btn-label { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.reward-collect > .gate-btn-label > span { line-height: 1.2; }
+.reward-collected-tick { width: 18px; height: 18px; display: block; }
+.reward-confirmation { min-height: 1.4em; margin: 8px 0 0; color: #b6f5cd; font-size: 0.72rem; line-height: 1.4; }
+.cleared-actions { display: flex; justify-content: center; padding: 16px 24px; border-top: 1px solid rgba(43, 255, 136, 0.12); }
+@media (prefers-reduced-motion: reduce) { .room-cleared { animation: none; } }
+
+/* Mobile breakpoint (≤1180px, = settings.mobile.breakpoint): the cleared-room
+   pop-over spans 75% of the 1280px game width. */
+@media (max-width: 1180px) {
+  .room-cleared { max-width: calc(1280px * 0.75); }
+  /* Room-entry instructions: 70% of the game width, text spanning the card. */
+  .briefing-card { max-width: calc(1280px * 0.7); }
+  .briefing-text { max-width: none; }
+  /* Briefing and district-cleared text match the dialogue lines on phones
+     (.pretest-line in pretest.css). */
+  .briefing-text,
+  .cleared-text { font-size: calc(20px * 1.08 * var(--text-boost, 1)); margin: 12px; }
+  .reward-desc { font-size: calc(20px * var(--text-boost, 1)); }
+  /* "{object} added to bag" is a small status line under the button. */
+  .reward-confirmation { font-size: calc(14px * var(--text-boost, 1)); }
+  .reward-collect { margin-top: 20px; }
+  /* The collected-tick inside the button, bigger for touch. */
+  .reward-collected-tick { width: 28px; height: 28px; }
+  .reward-collect > .gate-btn-label { gap: 14px; }
+  .cleared-text { max-width: none; }
+  /* The tick sits before the title on one centred line; the text wraps below. */
+  .cleared-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: 16px;
+  }
+  .cleared-badge { flex: none; margin-bottom: 0; }
+  .cleared-text { flex-basis: 100%; }
+}
+
+/* ---------- Reward reveal (desktop and mobile) ----------
+   The reward object fades in already wearing its softly pulsing golden halo
+   (no bright flash first, so the glow never jumps). The halo is a drop-shadow, so it follows the image's
+   own outline (the card's rounded corners) rather than a circle. Only
+   opacity/filter are animated, so the art's static tilt (transform) is kept.
+   Layering: the art box fades in (reward-appear, opacity only) while the halo
+   pulses `filter` on ::before (inheriting the inline background-image; the
+   box's own copy is hidden). */
+.reward-art {
+  position: relative;
+  background-size: 0 0;
+  animation: reward-appear 0.6s ease-out 0.15s both;
+  --halo-min: 6px;
+  --halo-max: 12px;
+}
+.reward-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: inherit;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  animation: reward-halo 2.4s ease-in-out infinite;
+}
+.reward-art .reward-icon { position: relative; }
+@keyframes reward-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes reward-halo {
+  0%, 100% { filter: drop-shadow(0 0 calc(var(--halo-min) / 2) rgba(255, 220, 130, 0.9)) drop-shadow(0 0 var(--halo-min) rgba(255, 190, 60, 0.75)); }
+  50% { filter: drop-shadow(0 0 calc(var(--halo-max) / 2) rgba(255, 230, 150, 1)) drop-shadow(0 0 var(--halo-max) rgba(255, 190, 60, 0.95)); }
+}
+.reduced-motion .reward-art,
+.reduced-motion .reward-art::before { animation: none; }
+/* Mobile breakpoint (≤1180px): the stage is scaled down, so the halo spreads
+   wider to read at that size. */
+@media (max-width: 1180px) {
+  .reward-art { --halo-min: 16px; --halo-max: 30px; }
+}

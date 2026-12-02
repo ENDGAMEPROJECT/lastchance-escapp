@@ -1,0 +1,82 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build output
+dist/
+dist-ssr/
+build/
+.vite/
+# The ZIP uploaded to Escapp (npm run package)
+distZip/
+
+# Local verification builds (from scripts / subagents)
+.verify/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.devserver.log
+
+# Environment / secrets
+.env
+.env.*
+!.env.debug
+*.local
+
+# Dev-only Escapp config: points the client at a real escape room for
+# `npm run dev`. Copy config.example.mjs to create it.
+config.mjs
+
+# Local Claude Code settings (machine-specific permission allowlist)
+.claude/settings.local.json
+
+# Editor / IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test / coverage
+coverage/
+.nyc_output/
+
+# Design assets / reference material & scratch — kept local, not in git.
+junk/
+
+# ---------------------------------------------------------------------------
+# Image masters.
+#
+# Every picture under public/ has a lighter .webp copy (scripts/optimize-images.mjs),
+# and bgUrl()/assetUrl() ALWAYS serve that copy — code names the original, the
+# resolver swaps it. So the originals are never requested at runtime, and keeping
+# them here would put ~236 MB of unserved files in the repo.
+#
+# They are not lost: all of them are versioned in ENDGAMEPROJECT/lastchance, the
+# standalone version of this game. Copy one across if you need to re-run
+# optimize-images.mjs or edit the artwork.
+public/**/*.png
+public/**/*.jpg
+public/**/*.jpeg
+public/**/*.gif
+# ...except the Escapp client's own dialog images, which have no .webp copy and
+# so ARE what gets served.
+!public/images/*.png
+
+# Superseded artwork, parked by the owner and referenced nowhere.
+public/bg/obsolete_for_now/
+
+# The portal clip's master. PORTAL_VIDEO loads abduction-scene.mp4/.webm, which
+# were re-encoded from this; it is never served itself.
+public/transitions-videos/abduction-scene-1.mp4
+# ---------------------------------------------------------------------------

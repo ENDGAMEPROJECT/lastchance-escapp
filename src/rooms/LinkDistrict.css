@@ -1,0 +1,1410 @@
+.ld-room {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ld-crossroad {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* Outgoing + incoming door sets overlap in the stage so the old doors stay
+   put while the new ones slide over them. */
+.ld-doors-slot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ld-outgoing {
+  pointer-events: none;
+}
+/* The outgoing doors slide off to the left over the same 5s, out of sight. */
+.ld-outgoing .ld-doors {
+  animation: ld-exit 1s linear both;
+}
+@keyframes ld-exit {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-1280px);
+  }
+}
+
+/* On ADVANCE only: the incoming doors glide in from a full screen width to the
+   right across the full 5-second transition, synchronised with the background
+   clip. The first crossroad (room entry) has no `.advancing` class → instant. */
+.ld-doors.advancing {
+  animation: ld-advance 1s linear both;
+}
+@keyframes ld-advance {
+  0% {
+    opacity: 0;
+    transform: translateX(1280px);
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ld-router-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+/* Scene with layered depth: back wall + perspective floor + doors. */
+.ld-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.ld-backwall {
+  position: absolute;
+  inset: 0 0 30% 0;
+  background:
+    radial-gradient(
+      120% 120% at 50% 0%,
+      rgba(22, 242, 255, 0.1),
+      transparent 60%
+    ),
+    linear-gradient(180deg, #0a1024, #070b18);
+  border-bottom: 1px solid rgba(120, 160, 255, 0.18);
+}
+.ld-floor {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: 0;
+  height: 34%;
+  background:
+    linear-gradient(180deg, #070b18, #04060f),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 78px,
+      rgba(120, 160, 255, 0.1) 78px 80px
+    );
+  transform: rotateX(64deg);
+  transform-origin: top center;
+  box-shadow: inset 0 40px 60px rgba(0, 0, 0, 0.6);
+}
+
+.ld-doors {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+  padding-bottom: 6px;
+}
+
+/* ---------- A physical door ---------- */
+.ld-door {
+  width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ld-door3d {
+  position: relative;
+  height: 350px;
+  perspective: 1000px;
+  cursor: pointer;
+  border-radius: 12px 12px 5px 5px;
+}
+.ld-door3d:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+}
+/* jamb / frame behind everything */
+.ld-door3d::before {
+  content: "";
+  position: absolute;
+  inset: -6px -6px 0;
+  border-radius: 15px 15px 6px 6px;
+  background: linear-gradient(180deg, #0f1630, #0a1024);
+  border: 1px solid var(--line);
+  box-shadow: 0 22px 36px rgba(0, 0, 0, 0.55);
+}
+/* floor glow pad under the door */
+.ld-door3d::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+  width: 82%;
+  height: 16px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(22, 242, 255, 0.3),
+    transparent 70%
+  );
+  filter: blur(3px);
+  opacity: 0.5;
+  z-index: -1;
+}
+.ld-door.blocked .ld-door3d::after {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 43, 214, 0.4),
+    transparent 70%
+  );
+}
+.ld-door.blocked .ld-door3d::before {
+  border-color: rgba(255, 43, 214, 0.5);
+}
+
+/* interior (the website), revealed when the door opens */
+.ld-doorway {
+  position: absolute;
+  inset: 4px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #04060f;
+  box-shadow: inset 0 0 44px rgba(0, 0, 0, 0.85);
+  /* Contain the browser-bar z-index so it stays INSIDE the doorway,
+     behind the closed door slab (only visible once the door opens). */
+  isolation: isolate;
+}
+.ld-doorway .door-page {
+  position: absolute;
+  inset: 22px 0 0;
+}
+
+/* Browser chrome shown INSIDE the doorway — the security indicator only
+   appears once the door (site) is opened, like a real address bar. */
+.ld-browserbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  background: #0a0e1c;
+  border-bottom: 1px solid var(--line);
+}
+.ld-browserbar.insecure {
+  background: #1a0f05;
+  border-bottom-color: rgba(255, 185, 43, 0.4);
+}
+.ld-bar-flag {
+  font-size: 0.52rem;
+  font-weight: 700;
+  color: var(--amber);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  flex: none;
+}
+.ld-bar-flag.red {
+  color: var(--red);
+}
+/* look-alike character, revealed inside the doorway (no underline) */
+.ld-homoglyph {
+  background: rgba(255, 59, 92, 0.28);
+  color: #ffb3c6;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+.ld-baraddr {
+  font-family: 'Game Emoji', -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 0.58rem;
+  color: #9fb0e0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ld-browserbar.insecure .ld-baraddr {
+  color: #ffcf8a;
+}
+.ld-doorway::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    120% 90% at 50% 40%,
+    rgba(22, 242, 255, 0.14),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+.ld-door.open .ld-doorway::after {
+  opacity: 1;
+}
+
+/* the swinging door slab */
+.ld-slab {
+  position: absolute;
+  inset: 4px;
+  border-radius: 9px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 26%),
+    linear-gradient(160deg, #16213f, #0d1428);
+  border: 1px solid var(--line);
+  transform-origin: left center;
+  transform: rotateY(0deg);
+  transition:
+    transform 0.55s cubic-bezier(0.2, 0.75, 0.2, 1),
+    box-shadow 0.3s;
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+}
+/* lock-rail highlight across the middle of the slab */
+.ld-slab::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 9px;
+  transform: translateY(-50%);
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.4),
+    rgba(160, 190, 255, 0.05)
+  );
+  pointer-events: none;
+}
+/* Panelled door detailing — two recessed panels + a kick plate. */
+.ld-panel {
+  position: absolute;
+  left: 15px;
+  right: 15px;
+  border-radius: 5px;
+  background: linear-gradient(160deg, #141f3c, #0d1630);
+  box-shadow:
+    inset 2px 2px 6px rgba(0, 0, 0, 0.6),
+    inset -2px -2px 5px rgba(160, 190, 255, 0.05);
+  border: 1px solid rgba(120, 160, 255, 0.1);
+}
+.ld-panel.top {
+  top: 15px;
+  height: 41%;
+}
+.ld-panel.bottom {
+  top: 54%;
+  bottom: 48px;
+}
+.ld-kick {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  bottom: 9px;
+  height: 22px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #1b2748, #10182f);
+  border: 1px solid rgba(120, 160, 255, 0.1);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+/* Door knob with escutcheon plate */
+.ld-knob {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #0c1426, #060a16);
+  border: 1px solid rgba(120, 160, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.ld-knob i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #eafcff,
+    var(--cyan) 45%,
+    var(--cyan-dim)
+  );
+  box-shadow: var(--glow-cyan);
+}
+.ld-door.open .ld-slab {
+  transform: rotateY(-82deg);
+  box-shadow: -18px 12px 34px rgba(0, 0, 0, 0.6);
+}
+.ld-door.fake .ld-slab {
+  border-color: rgba(255, 59, 92, 0.4);
+}
+.ld-door.safe .ld-slab {
+  border-color: rgba(22, 242, 255, 0.5);
+}
+
+.ld-hinges {
+  position: absolute;
+  left: -1px;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  padding: 26px 0;
+}
+.ld-hinges span {
+  height: 15px;
+  border-radius: 3px;
+  background: linear-gradient(#39456b, #232c4a);
+}
+
+/* URL sign mounted above the door (a lit transom / shop sign). */
+.ld-sign {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 14px;
+  min-height: 38px;
+  background: linear-gradient(180deg, #0b1226, #070b16);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow:
+    0 0 12px rgba(22, 242, 255, 0.16),
+    inset 0 0 10px rgba(0, 0, 0, 0.55);
+}
+/* mounting screws */
+.ld-sign::before,
+.ld-sign::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(160, 190, 255, 0.4);
+}
+.ld-sign::before {
+  left: 8px;
+}
+.ld-sign::after {
+  right: 8px;
+}
+.ld-sign.insecure {
+  border-color: rgba(255, 185, 43, 0.5);
+  box-shadow:
+    0 0 12px rgba(255, 185, 43, 0.2),
+    inset 0 0 10px rgba(0, 0, 0, 0.55);
+}
+
+.ld-linkicon {
+  font-size: 0.72rem;
+  opacity: 0.7;
+  flex: none;
+}
+.ld-lock {
+  font-size: 0.8rem;
+  flex: none;
+}
+.ld-lock.warn {
+  color: var(--amber);
+}
+/* Proportional, browser-like font so look-alikes (rn≈m, Cyrillic
+   homoglyphs) are genuinely hard to spot — as in a real address bar. */
+.ld-url {
+  font-family: 'Game Emoji', -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 0.81rem;
+  color: #e2eaff;
+  text-align: center;
+  word-break: break-all;
+  line-height: 1.2;
+  /* The address and an invisible copy of the puzzle's LONGEST address share one
+     grid cell, so every sign is the same height whatever URL it shows.
+     `align-items: center` is what makes a short address sit in the MIDDLE of
+     that reserved space: grid items default to stretching, which would leave a
+     one-line URL pinned to the top with a gap under it. Only the block axis is
+     centred — `justify-items` stays stretch so each line still fills the cell
+     width and `word-break: break-all` wraps as before. */
+  display: grid;
+  align-items: center;
+  min-width: 0;
+}
+.ld-url > .ld-url-line {
+  grid-area: 1 / 1;
+}
+.ld-url-sizer {
+  visibility: hidden;
+  pointer-events: none;
+}
+.ld-sign.insecure .ld-url {
+  color: #ffcf8a;
+}
+
+.ld-peek {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 32px;
+  text-align: center;
+  margin: 0;
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.ld-door.open .ld-peek {
+  color: var(--cyan);
+}
+
+/* Blocked: barricade tape + lock over the door */
+.ld-chains {
+  position: absolute;
+  inset: 4px;
+  z-index: 6;
+  border-radius: 9px;
+  background: rgba(16, 4, 14, 0.62);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--magenta);
+  overflow: hidden;
+}
+.ld-chains span {
+  font-size: 2.1rem;
+  filter: drop-shadow(0 0 8px var(--magenta));
+  z-index: 1;
+}
+.ld-chains b {
+  font-family: var(--font-display);
+  letter-spacing: 0.15em;
+  font-size: 0.72rem;
+  z-index: 1;
+}
+.ld-chains::before,
+.ld-chains::after {
+  content: "";
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  height: 13px;
+  background: repeating-linear-gradient(
+    45deg,
+    #2a0f22 0 12px,
+    #35122c 12px 24px
+  );
+  border-top: 1px solid rgba(255, 43, 214, 0.4);
+  border-bottom: 1px solid rgba(255, 43, 214, 0.4);
+}
+.ld-chains::before {
+  top: 33%;
+  transform: rotate(-8deg);
+}
+.ld-chains::after {
+  top: 58%;
+  transform: rotate(7deg);
+}
+
+.ld-door-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+/* ---------- Mobile: keep every door exactly the same height ----------
+   A door is a fixed 250px wide (the stage is a fixed design canvas), so what
+   changes on mobile is the text: global `.btn-sm` is a third larger here and
+   `--text-boost` scales rem on top of that, which pushes the longer labels
+   onto a second line while the shorter ones stay on one. The door's height
+   then changed the moment it was blocked or peeked into — "Block this link"
+   (2 lines) vs "Unblock" (1), "Open to peek inside" vs "Close door" — and
+   because the three doors sit in a row, the whole row jolted.
+
+   So reserve two line boxes in both labels and centre whatever is in them:
+   the height is then identical for every door in every state. Two is enough
+   for the longest copy in all four locales at full text boost (Serbian's
+   "Blokiraj ovaj link" / "Otvori da zaviriš unutra"). Deliberately NOT applied
+   above the breakpoint, where every label fits on one line and a second would
+   only add dead space. */
+@media (max-width: 1180px) {
+  .ld-door-foot .btn {
+    line-height: 1.25;
+    /* box-sizing is border-box, so this has to cover the button's own
+       vertical padding (8px top + 8px bottom at this breakpoint). */
+    min-height: calc(2 * 1.25em + 16px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .ld-peek {
+    line-height: 1.25;
+    min-height: calc(2 * 1.25em);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* ---------- Round review: all three explanations together, after passing ---------- */
+.ld-review-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 3, 10, 0.6);
+}
+.ld-review {
+  width: 100%;
+  max-width: 560px;
+  padding: 20px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ld-review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ld-review-title {
+  font-family: var(--font-retro);
+  font-weight: 800;
+  font-size: 1.3rem;
+  color: var(--magenta);
+}
+.ld-review-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ld-review-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: rgba(10, 14, 30, 0.6);
+}
+.ld-review-item.safe {
+  border-color: rgba(22, 242, 255, 0.5);
+  background: rgba(22, 242, 255, 0.06);
+}
+.ld-review-item.fake {
+  border-color: rgba(255, 59, 92, 0.45);
+  background: rgba(255, 59, 92, 0.06);
+}
+.ld-review-verdict {
+  font-size: 1.1rem;
+  line-height: 1.3;
+  flex: none;
+}
+.ld-review-item.safe .ld-review-verdict {
+  color: var(--cyan);
+}
+.ld-review-item.fake .ld-review-verdict {
+  color: var(--red);
+}
+.ld-review-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.ld-review-url {
+  font-size: 0.92rem;
+  word-break: break-all;
+   color: #ffffff;
+   font-weight: bold;
+}
+.ld-review-note {
+  font-size: 0.92rem;
+  line-height: 1.35;
+  color: #c2c9db;
+}
+.ld-review .btn {
+  align-self: flex-end;
+}
+
+/* ---------- Mini website pages (shown inside an opened doorway) ----------
+   Each page is artwork: everything inside is sized in --pu ("page unit")
+   instead of rem, because on phones rem is enlarged (--text-boost) while the
+   doorway stays the same size, which broke the layouts. Change --pu on a page
+   to scale its whole design at once. */
+.door-page {
+  --pu: 16px;
+  font-size: calc(1.0625 * var(--pu)); /* the 17px body text, pinned */
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+.door-page.neutral {
+  background: linear-gradient(160deg, #121a33, #0b1024);
+  padding: 12px;
+  gap: 10px;
+}
+.door-page.neutral .dp-hero {
+  height: 44%;
+  border-radius: 8px;
+  background: linear-gradient(120deg, #1b2547, #223066);
+}
+.door-page.neutral .dp-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.door-page.neutral .dp-lines span {
+  height: 7px;
+  border-radius: 4px;
+  background: #223066;
+}
+.door-page.neutral .dp-lines span:nth-child(2) {
+  width: 80%;
+}
+.door-page.neutral .dp-lines span:nth-child(3) {
+  width: 55%;
+}
+.door-page.neutral .dp-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  margin-top: auto;
+}
+.door-page.neutral .dp-tiles span {
+  height: 34px;
+  border-radius: 6px;
+  background: #1a2447;
+}
+
+.door-page.store {
+  background: linear-gradient(160deg, #f4f6ff, #dfe6ff);
+  color: #1a2340;
+  padding: 10px;
+}
+.dp-bar {
+  font-size: calc(0.6 * var(--pu));
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.door-page.store .dp-tiles {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 5px;
+  margin: 8px 0;
+}
+.door-page.store .dp-tiles span {
+  background: #b9c4ec;
+  border-radius: 4px;
+}
+.dp-cap {
+  font-size: calc(0.6 * var(--pu));
+  color: #46507a;
+}
+
+.door-page.shoes-ad,
+.door-page.luna-ad,
+.door-page.lights-ad {
+  overflow: hidden;
+  background-color: #1976d2;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+/* SHOES*/
+.shoes-ad-copy {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  padding: 0.6em;
+  pointer-events: none;
+}
+.shoes-ad-footer {
+  position: absolute;
+  bottom: 0.6em;
+  width: 96%;
+}
+/*first ad shoes*/
+.shoes-ad-1-headline {
+  max-width: 100%;
+  color: #fff8a2;
+  font-family: Impact, var(--font-display), sans-serif;
+  font-size: calc(2 * var(--pu));
+  line-height: 0.9;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+.shoes-ad-1-second-headline {
+  max-width: 100%;
+  color: #fff8a2;
+  font-family: Impact, var(--font-display), sans-serif;
+  font-size: calc(2 * var(--pu));
+  line-height: 0.9;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+.shoes-ad-1-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 7px;
+  padding: 2px 5px;
+  overflow: hidden;
+  border: 2px solid #fff;
+  background: rgba(25, 118, 210, 0.18);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: calc(0.66 * var(--pu));
+  line-height: 1.1;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.shoes-ad-1-cta b {
+  flex: none;
+  margin-left: 4px;
+  font-size: calc(0.85 * var(--pu));
+}
+.shoes-ad-1-brand {
+  margin-bottom: calc(0.3 * var(--pu));
+  color: #fff;
+  font-weight: bold;
+  font-family: var(--font-ui);
+  font-size: calc(0.8 * var(--pu));
+  font-weight: 900;
+  line-height: 0.9;
+  text-transform: uppercase;
+  width: 32%;
+}
+/*second ad shoes*/
+.shoes-ad-2-headline {
+  max-width: 100%;
+  color: #fca2ff;
+  font-family: var(--font-display), sans-serif;
+  font-size: calc(2 * var(--pu));
+  line-height: 0.9;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+.shoes-ad-2-second-headline {
+  max-width: 100%;
+  color: #fca2ff;
+  font-family: var(--font-display), sans-serif;
+  font-size: calc(1.5 * var(--pu));
+  font-weight: 300;
+  line-height: 0.9;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+.shoes-ad-2-brand {
+  margin-bottom: calc(0.3 * var(--pu));
+  color: #fff;
+  font-weight: bold;
+  font-family: var(--font-neogrotesk);
+  font-size: calc(1.5 * var(--pu));
+  font-weight: 900;
+  line-height: 0.9;
+  text-transform: uppercase;
+  justify-self: center;
+}
+.shoes-ad-2-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 7px 0;
+  padding: 6px 5px;
+  overflow: hidden;
+  font-weight: 800;
+  text-align: center;
+  color: rgb(142, 255, 131);
+  background: rgb(247, 0, 255);
+  font-family: var(--font-neogrotesk);
+  font-size: calc(1.6 * var(--pu));
+  text-transform: uppercase;
+  line-height: 0.9;
+  pointer-events: auto;
+}
+/*third ad shoes*/
+.shoes-ad-3-headline {
+  max-width: 100%;
+  color: #000000;
+  font-family: Roboto, var(--font-display), sans-serif;
+  font-size: calc(0.9 * var(--pu));
+  line-height: 1;
+  background-color: rgba(255, 198, 206, 0.801);
+  overflow-wrap: anywhere;
+  border-radius: 4px;
+  padding: calc(0.3 * var(--pu));
+}
+.shoes-ad-3-second-headline {
+  max-width: 100%;
+  color: #ffffff;
+  font-family: Roboto, var(--font-display), sans-serif;
+  font-size: calc(1.4 * var(--pu));
+  line-height: 1;
+  background-color: #00000063;
+  overflow-wrap: anywhere;
+  border-radius: 4px;
+  padding: calc(0.3 * var(--pu));
+  margin: 0 calc(0.4 * var(--pu)) calc(0.4 * var(--pu)) 0;
+}
+.shoes-ad-3-brand {
+  margin-bottom: calc(0.3 * var(--pu));
+  color: #000000;
+  font-weight: bold;
+  font-family: var(--font-ui);
+  font-size: calc(0.85 * var(--pu));
+  font-weight: 900;
+  line-height: 0.9;
+  text-transform: uppercase;
+  justify-self: center;
+}
+
+/*LUNA*/
+.luna-ad-copy {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  padding: 0.6em;
+  pointer-events: none;
+}
+.luna-ad-footer {
+  position: absolute;
+  bottom: 0.6em;
+  width: 96%;
+  display: flex;
+  flex-direction: column;
+}
+/*first ad luna*/
+.luna-ad-1-headline {
+  max-width: 100%;
+  color: #ffffff;
+  font-size: calc(1.6 * var(--pu));
+  line-height: 1;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+  font-style: italic;
+    font-family: var(--font-script), sans-serif;
+}
+.luna-ad-1-second-headline {
+  font-size: calc(4.4 * var(--pu));
+  width: 15%;
+  margin-top: calc(1.8 * var(--pu));
+  font-weight: 900;
+  line-height: 0.9;
+   color: pink
+}
+.luna-ad-1-text {
+  font-family: var(--font-script), sans-serif;
+  font-size: calc(2.2 * var(--pu));
+  font-style: italic;
+  line-height: 1;
+  text-align: center;
+  margin: calc(0.3 * var(--pu));
+  font-weight: bold;
+  color: #ffffff
+}
+.luna-ad-1-brand {
+  font-size: calc(1.15 * var(--pu));
+  font-weight: normal;
+  text-align: center;
+  align-self: center;
+  margin-top: calc(0.4 * var(--pu));
+  letter-spacing: calc(0.33 * var(--pu));
+}
+/*second ad luna*/
+.luna-ad-2-brand {
+  font-size: calc(1.55 * var(--pu));
+  font-weight: normal;
+  text-align: center;
+  align-self: center;
+  margin-top: calc(-0.4 * var(--pu));
+  letter-spacing: calc(0.33 * var(--pu));
+}
+.luna-ad-2-headline {
+  max-width: 100%;
+  color: #000000;
+  font-family: var(--font-serif);
+  background: #ff9100;
+  font-size: calc(1.9 * var(--pu));
+  line-height: 0.9;
+  font-weight: 600;
+  padding: calc(0.2 * var(--pu)) calc(0.7 * var(--pu)) calc(0.4 * var(--pu)) calc(0.7 * var(--pu));
+  overflow-wrap: anywhere;
+}
+.luna-ad-2-text {
+  font-size: calc(0.75 * var(--pu));
+  text-align: center;
+  margin-top: calc(0.3 * var(--pu));
+  line-height: 1.2
+}
+.luna-ad-2-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 7px auto;
+  padding: 8px 15px;
+  overflow: hidden;
+  align-self: center;
+  border: 1px solid #ffffff;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.452);
+  color: #000000;
+  font-family: var(--font-ui);
+  font-size: calc(1 * var(--pu));
+  line-height: 1.1;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+/*third ad luna */
+.luna-ad-3-headline {
+  max-width: 100%;
+  color: #ffffff;
+  font-family: Roboto, var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: calc(2.4 * var(--pu));
+  line-height: 1;
+  margin-top: calc(-0.5 * var(--pu));
+  overflow-wrap: anywhere;
+  border-radius: 4px;
+  padding: 0 calc(0.3 * var(--pu));
+}
+.luna-ad-3-prices {
+  display: flex;
+  flex-direction: column;
+}
+.luna-ad-3-discount {
+  color: rgb(200, 255, 0);
+  font-family: var(--font-retro);
+  font-size: calc(4 * var(--pu));
+  font-weight: 700;
+  margin-top: calc(-1 * var(--pu));
+  text-shadow: 5px 5px 0px rgb(26, 224, 75);
+  max-height: calc(5 * var(--pu));
+}
+.luna-ad-3-oldprice {
+  text-decoration: line-through red 2px;
+  color: #dbdbdb;
+}
+.luna-ad-3-second-headline {
+  background: yellow;
+  border-radius: 3px;
+  font-weight: bold;
+  color: black;
+  display: inline;
+  font-size: calc(1.2 * var(--pu));
+  padding: 0 calc(0.4 * var(--pu));
+}
+.luna-ad-3-text {
+  font-size: calc(1 * var(--pu));
+  color: #fff;
+  width: 50%;
+  line-height: 1.1;
+}
+.luna-ad-3-button {
+  border-radius: 8px;
+  border: 2px solid rgb(234, 144, 159);
+  background: rgb(200, 14, 14);
+  font-weight: bold;
+  text-align: center;
+  align-self: center;
+  margin-top: calc(0.4 * var(--pu));
+  bottom: calc(0.5 * var(--pu))
+}
+
+/*LIGHTS AD*/
+.lights-ad-copy {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  padding: 0.6em;
+  pointer-events: none;
+}
+.lights-ad-footer {
+  position: absolute;
+  bottom: 0.6em;
+  width: 96%;
+}
+.lights-discount {
+  background-color: #ff0000;
+  color: #fff;
+  font-weight: bold;
+  font-size: calc(2 * var(--pu));
+  padding: calc(0 * var(--pu)) calc(0.2 * var(--pu));
+}
+/*first ad lights*/
+.lights-ad-1-discounts {
+  display: flex;
+  height: 50%;
+  width: 100%;
+  justify-content: space-between;
+}
+#lights-discount-1 {
+  justify-self: flex-start;
+  align-self: flex-start;
+}
+#lights-discount-2 {
+  justify-self: center;
+  align-self: center;
+}
+#lights-discount-3 {
+  justify-self: flex-end;
+  align-self: flex-end;
+}
+.lights-ad-1-headline {
+  color: #ffffff;
+  font-weight: bold;
+  font-size: calc(1.2 * var(--pu));
+  margin-bottom: calc(0.2 * var(--pu));
+}
+.lights-ad-1-second-headline {
+  transform: rotate(-5deg);
+  background-color: #ffffff;
+  color: #ff0000;
+  font-weight: bold;
+  font-size: calc(1.4 * var(--pu));
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: calc(0.4 * var(--pu));
+}
+.lights-ad-1-brand {
+  color: #e5ff00;
+  font-weight: bold;
+  font-size: calc(1.3 * var(--pu));
+  text-align: center;
+  letter-spacing: 0.1em;
+}
+/*second ad lights*/
+
+.lights-ad-2-headline-container {
+  position: absolute;
+  top: 40%;
+  margin: 0 calc(1 * var(--pu));
+  font-family: var(--font-retro);
+  font-size: calc(1.8 * var(--pu));
+  line-height: 1;
+  font-weight: 900;
+  color: yellow;
+  text-shadow: 2px 2px 0px rgb(255, 98, 0);
+  text-align: center;
+}
+.lights-ad-2-brand {
+  color: #9d99ff;
+  font-weight: bold;
+  font-size: calc(1.1 * var(--pu));
+  text-align: center;
+  margin-top: calc(-0.5 * var(--pu));
+  letter-spacing: 0.2em;
+}
+.lights-ad-2-second-headline {
+  margin: calc(0.7 * var(--pu)) auto calc(0.8 * var(--pu)) auto;
+  font-family: var(--font-retro);
+  font-size: calc(1.3 * var(--pu));
+  line-height: 1;
+  font-weight: 400;
+  color: yellow;
+  text-shadow: 2px 2px 10px rgb(15, 11, 9);
+  text-align: center;
+}
+
+/*third ad lights*/
+.lights-ad-3-brand {
+  font-size: calc(1.7 * var(--pu));
+  text-align: center;
+  margin-top: calc(-0.7 * var(--pu));
+  color: rgb(217, 141, 255);
+}
+.lights-ad-3-headline {
+  font-size: calc(2.4 * var(--pu));
+  text-align: center;
+  color: rgb(217, 141, 255);
+  font-weight: 800;
+  line-height: 0.9;
+  margin-bottom: calc(0.8 * var(--pu));
+  text-shadow: 2px 2px 5px rgb(136, 146, 255);
+}
+.lights-ad-3-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  justify-self: center;
+  margin-top: 7px;
+  margin-bottom: calc(1.2 * var(--pu));
+  padding: 4px 10px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #ffffff48;
+  background: rgb(178, 0, 166);
+  color: #fff;
+  font-family: var(--font-neogrotesk);
+  font-size: calc(1.2 * var(--pu));
+  line-height: 1.1;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.lights-ad-3-text {
+  font-size: calc(0.7 * var(--pu));
+  text-align: center;
+  color: #fff;
+  letter-spacing: 0.1em;
+}
+
+.door-page.sale {
+  background: radial-gradient(circle at 50% 40%, #ff3b3b, #a50000);
+  color: #fff;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px;
+  gap: 8px;
+}
+.dp-warn {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  font-size: calc(0.5 * var(--pu));
+  font-weight: 800;
+  background: #111;
+  color: #ffd400;
+  padding: 3px;
+  border-radius: 3px;
+}
+.dp-off {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: calc(1.9 * var(--pu));
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+.dp-shop {
+  background: #000;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: calc(0.6 * var(--pu));
+  font-weight: 700;
+}
+
+.door-page.shop {
+  background: #fff;
+  color: #222;
+  padding: 8px;
+  align-items: center;
+}
+.dp-shopbar {
+  align-self: stretch;
+  font-size: calc(0.55 * var(--pu));
+  font-weight: 800;
+  color: #7a2ce0;
+}
+.dp-prod {
+  font-size: calc(2.4 * var(--pu));
+  margin: auto 0 0;
+}
+.dp-price {
+  font-family: var(--font-display);
+  font-weight: 900;
+  color: #d10038;
+  font-size: calc(1.3 * var(--pu));
+}
+.dp-limited {
+  font-size: calc(0.48 * var(--pu));
+  color: #d10038;
+  font-weight: 800;
+}
+
+/* ---------- Actions ---------- */
+.ld-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+  justify-content: end;
+}
+.ld-banner {
+  margin: 0;
+  padding: 8px 14px;
+}
+.ld-block-progress {
+  /* The live message and an invisible copy of the LONGEST possible message
+     share one grid cell, so the box is always sized for the worst case and
+     never changes height as the tally updates or an error replaces it.
+     Centred in the block axis so a short message sits in the middle of the
+     reserved space rather than stretching against its top edge. */
+  display: grid;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  margin-right: auto;
+  padding: 12px 16px;
+  border: 1px solid rgba(22, 242, 255, 0.5);
+  border-radius: 10px;
+  background: rgba(5, 16, 28, 0.9);
+  box-shadow: 0 0 12px rgba(22, 242, 255, 0.12);
+  color: var(--cyan);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.ld-block-progress > .ld-bp-line {
+  grid-area: 1 / 1;
+}
+.ld-bp-sizer {
+  visibility: hidden;
+  pointer-events: none;
+}
+.ld-block-progress.is-error {
+  color: #ffb8c4;
+  border: 2px solid var(--red);
+  padding: 11px 15px;
+  background: rgba(90, 12, 30, 0.9);
+  box-shadow: 0 0 22px rgba(255, 59, 92, 0.5), inset 0 0 18px rgba(255, 59, 92, 0.12);
+  animation: shake 0.4s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ld-block-progress > .ld-bp-line {
+  grid-area: 1 / 1;
+}
+.ld-bp-sizer {
+  visibility: hidden;
+  pointer-events: none;
+}
+.ld-block-progress.is-error { animation: none; }
+}
+.ld-block-error {
+  display: block;
+  margin-top: 4px;
+}
+
+/* ---------- Justify phase ---------- */
+.ld-justify {
+  max-width: 860px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ld-justify .learn {
+  padding: 10px 14px;
+}
+.ld-flags {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
+}
+.ld-flag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.ld-flag:hover {
+  border-color: var(--cyan);
+}
+.ld-flag.on {
+  border-color: var(--cyan);
+  background: rgba(22, 242, 255, 0.08);
+}
+.ld-flag input {
+  display: none;
+}
+/* Custom SVG cue for each option — tints from muted to cyan with selection. */
+.ld-flag-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.ld-flag.on .ld-flag-icon {
+  color: var(--cyan);
+  border-color: var(--cyan);
+  background: rgba(22, 242, 255, 0.1);
+}
+.ld-flag-label {
+  flex: 1;
+}
+.ld-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  flex: none;
+  border: 1px solid var(--muted);
+  position: relative;
+}
+.ld-flag.on .ld-check {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  box-shadow: var(--glow-cyan);
+}
+.ld-flag.on .ld-check::after {
+  content: "✓";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #04202a;
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+.ld-justify-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
