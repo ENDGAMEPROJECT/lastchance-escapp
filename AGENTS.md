@@ -142,6 +142,18 @@ actually bite:
 
 ## Deploy
 
+Two outputs, both pruned by `tasks/prune.mjs`:
+
+- `npm run package` → `distZip/lastchance-app.zip`, uploaded to the Escapp puzzle.
+- `npm run build:pages` → `docs/`, which is COMMITTED and served by GitHub Pages
+  (main → /docs). Set `VITE_ESCAPP_ENDPOINT` so the bare URL has a room to validate
+  against, or the page is just Escapp's gate. Hand-written docs live in
+  `documentation/`; never put files in `docs/` by hand, `build:pages` wipes it.
+
+**The prune is load-bearing for `docs/`**, not just an optimisation: the masters are
+gitignored to keep ~290 MB out of the repo, and an unpruned Pages build would commit
+them back in.
+
 There is nothing to publish. `npm run package` builds, **prunes** and zips `dist/` into
 `distZip/lastchance-app.zip`, which you upload to the puzzle in the Escapp authoring UI.
 `.github/workflows/ci.yml` only runs `npm run check:all`. `dist/` and `distZip/` are

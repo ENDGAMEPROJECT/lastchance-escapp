@@ -1,7 +1,7 @@
 /* ============================================================
    i18n export — one CSV per Sheet tab.
 
-   Mirrors the translation Sheet to docs/translations/<Tab>.csv, one file
+   Mirrors the translation Sheet to documentation/translations/<Tab>.csv, one file
    per tab, columns key,en,es,fi,sr. The Sheet stays the single source of
    truth (see i18n-import.mjs); this is the readable, diffable snapshot of
    it — handy for review, for bulk edits, and for seeing what a locale is
@@ -24,7 +24,8 @@ import { execFileSync } from 'node:child_process'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(here, '..')
-const OUT_DIR = resolve(ROOT, 'docs/translations')
+/* NOT docs/ — that directory is the built site GitHub Pages serves. */
+const OUT_DIR = resolve(ROOT, 'documentation/translations')
 
 const SHEET_ID = process.env.I18N_SHEET_ID || '1cbn45Bo4OFBMLHEism-0dzoeiWMugNsqrM5BanbAYh8'
 const TABS = ['Interface', 'Hints', 'Links', 'Roulette', 'Influencer', 'Algorithm', 'Ads', 'Persuasion', 'Final']
@@ -132,7 +133,7 @@ for (const { tab, rows, col } of sheets) {
     out.push([key, ...LANGS.map((l) => cells[l])])
   }
   writeFileSync(resolve(OUT_DIR, `${tab}.csv`), toCsv(out))
-  console.log(`  ${tab.padEnd(11)} ${String(out.length - 1).padStart(4)} keys → docs/translations/${tab}.csv`)
+  console.log(`  ${tab.padEnd(11)} ${String(out.length - 1).padStart(4)} keys → documentation/translations/${tab}.csv`)
 }
 
 console.log(`\n${total} keys across ${TABS.length} tabs`)

@@ -8,15 +8,16 @@
     "dev": "vite",
     "dev:debug": "vite --mode debug",
     "build": "vite build",
+    "build:pages": "node tasks/build-pages.mjs",
     "preview": "vite preview",
     "package": "node tasks/package.mjs",
+    "check:imports": "node scripts/imports-check.mjs",
     "check:i18n": "node scripts/i18n-check.mjs && node scripts/i18n-dynamic-check.mjs",
     "check:escapp": "node scripts/escapp-check.mjs && node scripts/escapp-sync-check.mjs",
     "check:assets": "node scripts/asset-check.mjs",
     "check:all": "npm run check:imports && npm run check:i18n && npm run check:escapp && npm run check:assets && npm run build",
     "i18n:import": "node scripts/i18n-import.mjs",
-    "i18n:export": "node scripts/i18n-export.mjs",
-    "check:imports": "node scripts/imports-check.mjs"
+    "i18n:export": "node scripts/i18n-export.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

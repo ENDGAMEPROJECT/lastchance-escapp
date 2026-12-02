@@ -49,7 +49,7 @@ npm run package       # → distZip/lastchance-app.zip
 - [Resuming a run](#resuming-a-run) — what Escapp owns and what is local
 - [Running it on Escapp](#running-it-on-escapp) — **the nine puzzles and their solutions**
 - [Editing text / adding a language](#editing-text--adding-a-language)
-- [Deploying](#deploying) — and [where the image masters are](#where-the-image-masters-are)
+- [Deploying](#deploying) — the Escapp ZIP, [GitHub Pages](#github-pages), [where the image masters are](#where-the-image-masters-are)
 - [Licence](#licence) · [Funding & credits](#funding--credits)
 
 ## Run it
@@ -66,7 +66,7 @@ npm run check:escapp # every puzzle's solution is still derivable from the conte
 npm run check:assets # every catalogued image exists, every used image is catalogued
 npm run check:all    # all three, then a production build
 npm run i18n:import  # pull translations from the Google Sheet into src/i18n/locales
-npm run i18n:export  # mirror the Sheet to docs/translations/*.csv, validating placeholders
+npm run i18n:export  # mirror the Sheet to documentation/translations/*.csv, validating placeholders
 ```
 
 Run `npm run check:all` before pushing: the three checks catch the mistakes a build
@@ -370,7 +370,7 @@ are generated from it and carry a "do not edit by hand" banner — an edit there
 the next import and then vanishes. The game ships in English, Spanish, Finnish and Serbian.
 
 - **Edit copy**: change the cell in the Sheet, then `npm run i18n:import`.
-- **Review copy**: `npm run i18n:export` mirrors every tab to `docs/translations/<Tab>.csv`,
+- **Review copy**: `npm run i18n:export` mirrors every tab to `documentation/translations/<Tab>.csv`,
   which is readable, diffable and easy to bulk-edit before pasting back.
 - **Validate**: `npm run check:i18n`, and the export reports any placeholder problem.
 
@@ -417,6 +417,37 @@ Then attach that ZIP to the puzzle in the Escapp authoring UI. The ZIP's root ho
 the resolver swaps it — so any original present is dead weight in the upload. The task drops
 an original only when its `.webp` twin is there, plus `.DS_Store` and the paths in `EXCLUDE`
 in `tasks/package.mjs`. In a fresh clone it finds little to do, because:
+
+### GitHub Pages
+
+`docs/` **is the built site**, committed, and GitHub Pages serves it from
+*main → /docs* (Settings → Pages → Deploy from a branch). The hand-written
+documentation that used to live there moved to `documentation/`.
+
+```bash
+VITE_ESCAPP_ENDPOINT="https://escapp.es/api/escapeRooms/<id>" npm run build:pages
+git add docs && git commit -m "Rebuild the Pages site"
+```
+
+`build:pages` builds into `docs/`, **prunes** it (see below — unpruned it would commit the
+~290 MB of masters straight back) and writes `.nojekyll`.
+
+`VITE_ESCAPP_ENDPOINT` bakes the escape room into the page, the way the Escapp server would
+inject it, so the bare URL works. **It is not optional in spirit:** a Pages build with no
+endpoint has nothing to validate against and shows only Escapp's login gate on a blank page.
+Left unset the build still works, but the link then needs
+`?escapp_endpoint=https://…/api/escapeRooms/<id>` to be playable at all.
+
+Either way a visitor must sign in to Escapp and be in a team on an active shift — Pages hosts
+the app, it does not bypass the platform. The Escapp API sends permissive CORS headers, so
+being on a different origin is fine. One build points at one escape room.
+
+The relative base (`'./'`) means this needs no path configuration: there is no client-side
+routing, so every reference resolves correctly under `/lastchance-escapp/`.
+
+Note that the **standalone** version already has a public Pages site at
+<https://endgameproject.github.io/lastchance/>, which needs no Escapp server. If what you want
+is a link anyone can play, that is the one.
 
 ### Where the image masters are
 
@@ -470,7 +501,7 @@ anything under `public/`.
 
 ## Funding & credits
 
-<img src="docs/eu-cofunded-readme.png" alt="Co-funded by the European Union" height="60">
+<img src="documentation/eu-cofunded-readme.png" alt="Co-funded by the European Union" height="60">
 
 Produced within the **ENDGAME** project — *Escaping New Disinformation through Gamified
 cross-border Media literacy Education* — at <https://endgameproject.github.io/>.
