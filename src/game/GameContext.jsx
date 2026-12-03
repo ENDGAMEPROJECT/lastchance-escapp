@@ -20,7 +20,7 @@ import { getNarrative } from './characters.js'
 import { NarrativeContext } from './NarrativeContext.jsx'
 import { useI18n } from '../i18n/index.jsx'
 import dictionaries from '../i18n/dictionaries.js'
-import { NODES, GAME_MINUTES, ITEMS } from './gameData.js'
+import { NODES, gameMinutes, ITEMS } from './gameData.js'
 import { DEBUG, DEBUG_SCREEN, DEBUG_POSTTEST_SCENARIO, DEBUG_CHARACTER } from './settings.js'
 import { saveRun, loadRun, loadRunStamp, clearRun, clearRoomState } from './session.js'
 import { playSound, preloadSound, playLoopFor } from './sound.js'
@@ -33,7 +33,11 @@ const GameContext = createContext(null)
    game/EscappContext.jsx). This is only the value shown before the server's
    first state arrives, and the fallback when the game runs without Escapp
    (debug mode). Keep it equal to the escape room's configured duration. */
-const START_SECONDS = GAME_MINUTES * 60
+/* Seconds on the clock at the start of a run. A function, not a constant: a
+   content bundle can carry its own countdown and it is read after this module
+   is evaluated (see settings.timerMinutes), so a value frozen here would
+   silently ignore the room's. */
+const startSeconds = () => gameMinutes() * 60
 
 /* Key for the chosen character inside Escapp's storage (which is namespaced per
    escape room and per app already, so a bare name is enough). */
@@ -95,7 +99,9 @@ const baseInitialState = {
   progress: initialProgress(),
   inventory: DEBUG ? Object.values(ITEMS) : [], // Item[]; debug starts with every tool.
   evidence: [], // { id, label } collected clues to use on Max
-  timeLeft: START_SECONDS,
+  /* A getter for the same reason, since this object is built at import time;
+     spreading it resolves it to a number. */
+  get timeLeft() { return startSeconds() },
   running: false,
   reducedMotion: false,
   // Portal-arrival walkthrough of the HUD: null (not shown) | 'map' | 'bag' | 'hints'

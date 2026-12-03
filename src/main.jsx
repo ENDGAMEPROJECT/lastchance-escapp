@@ -6,6 +6,9 @@ import { EscappProvider, EscappGate, useEscapp } from './game/EscappContext.jsx'
 import { I18nProvider } from './i18n/index.jsx'
 import './styles/global.css'
 import { loadEmojiFont } from './game/emojiFont.js'
+import { initConfig } from './content/config.js'
+import { initExternalContent, externalLocales } from './content/external.js'
+import { applyExternalLocales } from './i18n/dictionaries.js'
 
 loadEmojiFont()
 
@@ -28,10 +31,29 @@ function EscappApp() {
   )
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <EscappProvider>
-      <EscappApp />
-    </EscappProvider>
-  </React.StrictMode>,
-)
+/* A content bundle served next to index.html, if there is one, is read BEFORE
+   the first render.
+
+   Not after, and not in an effect: the dictionaries, the countdown, the codes
+   and the answer key are all read by the first render — and EscappProvider
+   resolves the starting language synchronously on its very first one. Arriving
+   late would mean a flash of the built-in room, or threading reloads through
+   every provider. With no bundle this resolves immediately and the game runs on
+   what it was built with; neither loader can fail the boot.
+
+   An async function rather than top-level await, which the browsers this builds
+   for do not all support. */
+async function start() {
+  const [, hasContent] = await Promise.all([initConfig(), initExternalContent()])
+  if (hasContent) applyExternalLocales(externalLocales())
+
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    <React.StrictMode>
+      <EscappProvider>
+        <EscappApp />
+      </EscappProvider>
+    </React.StrictMode>,
+  )
+}
+
+start()

@@ -26,6 +26,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import dictionaries from '../i18n/dictionaries.js'
+import { roomDefaultLanguage } from '../content/external.js'
 import { ESCAPP_CLIENT_SETTINGS, escappPuzzleFor } from './escapp.js'
 import { DEBUG } from './settings.js'
 import { clearRun, clearRoomState } from './session.js'
@@ -36,14 +37,17 @@ const EscappContext = createContext(null)
    mount must not create two of them (two clients means two auth dialogs). */
 let clientSingleton = null
 
-/* The languages the game ships text for. Read from the dictionaries rather than
-   from i18n/index.jsx, so adding a locale there is picked up automatically. */
-const AVAILABLE_LOCALES = Object.keys(dictionaries)
+/* The languages the game has text for. Read from the dictionaries rather than
+   from i18n/index.jsx, so adding a locale there is picked up automatically —
+   and read on every call, never captured, because a content bundle replaces
+   the dictionaries (and with them the set of languages) before the first
+   render but after this module is evaluated. */
+const availableLocales = () => Object.keys(dictionaries)
 
-/* Normalize an Escapp locale ("es-ES") to a language the game ships text for. */
+/* Normalize an Escapp locale ("es-ES") to a language the game has text for. */
 const normalizeLocale = (locale) => {
   const base = String(locale || '').split('-')[0].toLowerCase()
-  return AVAILABLE_LOCALES.includes(base) ? base : null
+  return availableLocales().includes(base) ? base : null
 }
 
 /* The language to start in, in priority order:
@@ -68,6 +72,9 @@ function resolveLocale(appSettings) {
   return normalizeLocale(fromUrl)
     || normalizeLocale(appSettings?.locale)
     || normalizeLocale(fromPage?.locale)
+    /* A bundled room need not carry English, so fall back to the language it
+       names as its own default, and only then to English. */
+    || normalizeLocale(roomDefaultLanguage('en'))
     || 'en'
 }
 

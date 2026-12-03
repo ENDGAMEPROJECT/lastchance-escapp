@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useGame } from '../../game/GameContext.jsx'
-import { useI18n, useT, AVAILABLE_LOCALES, localeName } from '../../i18n/index.jsx'
+import { useI18n, useT, localeName } from '../../i18n/index.jsx'
 import { bgUrl } from '../../game/assets.js'
 import { preloadGameAssets } from '../../game/preloadAssets.js'
 import { IS_PHONE } from '../../game/device.js'
@@ -24,7 +24,7 @@ const FLAGS = { en: '🇬🇧', es: '🇪🇸', fi: '🇫🇮', sr: '🇷🇸' }
 export default function WelcomeScreen() {
   const { submitWelcome } = useGame()
   const t = useT()
-  const { locale, setLocale } = useI18n()
+  const { locale, setLocale, locales } = useI18n()
   // Nothing picked by default: the player must choose a character and confirm a
   // language before entering.
   const [character, setCharacter] = useState(null)
@@ -76,7 +76,7 @@ export default function WelcomeScreen() {
         <div className="welcome-field">
           <span>{t('welcome.languageLabel')}</span>
           <div className="lang-picker">
-            {AVAILABLE_LOCALES.map((code) => (
+            {locales.map((code) => (
               <button
                 type="button"
                 key={code}
