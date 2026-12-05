@@ -30,6 +30,7 @@ import { roomDefaultLanguage } from '../content/external.js'
 import { ESCAPP_CLIENT_SETTINGS, escappPuzzleFor } from './escapp.js'
 import { DEBUG } from './settings.js'
 import { clearRun, clearRoomState } from './session.js'
+import { dismissBootScreen } from '../boot.js'
 
 const EscappContext = createContext(null)
 
@@ -212,6 +213,11 @@ export function EscappProvider({ children }) {
         if (erState && typeof erState.duration === 'number') setDuration(erState.duration)
         syncFromClient(client)
         setReady(true)
+        /* The game has something to render now, so the boot screen can go. It
+           sits at z-index 40 and the Escapp client's own dialogs at 9999, so
+           while the participant is logging in they see Escapp's form over a
+           "Loading…" backdrop rather than over a black page. */
+        dismissBootScreen()
       } catch (error) {
         console.warn('[escapp] validate callback failed:', error)
       }
