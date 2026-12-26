@@ -26,7 +26,7 @@ import { ROULETTE_WHEELS } from '../src/game/rouletteData.js'
 import { TEST_ITEMS } from '../src/game/testItems.js'
 import {
   ESCAPP_PUZZLES, ESCAPP_CLIENT_SETTINGS, escappPuzzleFor, puzzleIdsForNode,
-  NODE_IDS_IN_PUZZLE_ORDER,
+  escappPuzzles, nodeIdsInPuzzleOrder,
 } from '../src/game/escapp.js'
 
 const SRC = 'src'
@@ -108,18 +108,27 @@ for (const p of ESCAPP_PUZZLES) {
 }
 /* The districts must appear in escapp.js in the same order as NODES: that order
    is what maps a solved-puzzle list back onto the map, and what resumeTarget()
-   walks to find the next district. */
-ok(NODE_IDS_IN_PUZZLE_ORDER.length === NODES.length,
-  `escapp.js covers ${NODE_IDS_IN_PUZZLE_ORDER.length} district(s) but NODES has ${NODES.length}`)
+   walks to find the next district. Checked for the WHOLE route — with no
+   content bundle to read, that is what escappPuzzles() resolves to, and a room
+   with fewer districts is that list filtered and renumbered. */
+const routeNodeIds = nodeIdsInPuzzleOrder()
+ok(routeNodeIds.length === NODES.length,
+  `escapp.js covers ${routeNodeIds.length} district(s) but NODES has ${NODES.length}`)
 NODES.forEach((node, index) => {
-  ok(NODE_IDS_IN_PUZZLE_ORDER[index] === node.id,
+  ok(routeNodeIds[index] === node.id,
     `district order differs: NODES[${index}] is '${node.id}' but escapp.js has `
-    + `'${NODE_IDS_IN_PUZZLE_ORDER[index]}' in that position`)
+    + `'${routeNodeIds[index]}' in that position`)
   ok(puzzleIdsForNode(node.id).length > 0, `node '${node.id}' owns no Escapp puzzle`)
+})
+/* With the whole route, the resolved ids must be the table's own: the renumber
+   only ever bites when a room leaves a district out. */
+escappPuzzles().forEach((puzzle) => {
+  ok(puzzle.id === puzzle.fullRouteId,
+    `puzzle '${puzzle.key}' resolves to ${puzzle.id} on the whole route but the table says ${puzzle.fullRouteId}`)
 })
 /* A node's puzzles must be contiguous and ascending, or "the district is done
    when its last puzzle is solved" stops meaning anything. */
-for (const nodeId of NODE_IDS_IN_PUZZLE_ORDER) {
+for (const nodeId of routeNodeIds) {
   const ids = puzzleIdsForNode(nodeId)
   const contiguous = ids.every((id, i) => i === 0 || id === ids[i - 1] + 1)
   ok(contiguous, `node '${nodeId}' has non-contiguous puzzle ids [${ids.join(', ')}]`)

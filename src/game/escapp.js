@@ -21,11 +21,16 @@
                       answer (diacritics stripped, case preserved)
    ============================================================ */
 
+import { nodes } from './gameData.js'
+
 /* Passed to `new window.ESCAPP(...)`. `imagesPath` is relative to index.html,
-   so it resolves wherever Escapp serves the build from. */
+   so it resolves wherever Escapp serves the build from. The linked ids are
+   whatever this room's puzzles number (see escappPuzzles) — a room with three
+   districts links five puzzles, not nine. A getter, because the room is known
+   only once its content bundle has been read. */
 export const ESCAPP_CLIENT_SETTINGS = {
   imagesPath: './images/',
-  linkedPuzzleIds: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  get linkedPuzzleIds() { return escappPuzzles().map((p) => p.id) },
 }
 
 /* The nine puzzles, in the order they must appear in the escape room — Escapp
@@ -180,24 +185,53 @@ export const ESCAPP_PUZZLES = [
   },
 ]
 
-/* The Escapp puzzle id for a submit key, or null if there is no such puzzle. */
+/* ---- This room's puzzles ----
+
+   The table above is the WHOLE route. A room may keep only some districts
+   (room.json `puzzles`, gameData nodes()), and Escapp identifies a puzzle by
+   its position: leaving one out renumbers everything after it. So the ids the
+   app reports to are not the table's — they are these, counted off the
+   districts the room actually has, with the two tests still first and last.
+
+   The exported escape-room.json is built from the same selection, so the two
+   agree by construction: puzzle 4 in a three-district room means the same
+   thing to the app and to the server. Keyed by `key`, never by number, in the
+   analysis — across rooms with different districts, position is not comparable.
+
+   Worked out once per room, the first time anything asks: the bundle lands
+   before the first render but after this module is evaluated. */
+let resolved = null
+export function escappPuzzles() {
+  if (resolved) return resolved
+  const present = new Set(nodes().map((node) => node.id))
+  resolved = ESCAPP_PUZZLES
+    .filter((puzzle) => puzzle.node === null || present.has(puzzle.node))
+    .map((puzzle, index) => ({ ...puzzle, id: index + 1, fullRouteId: puzzle.id }))
+  return resolved
+}
+
+/* The Escapp puzzle id for a submit key, or null if this room has no such
+   puzzle — a district it left out submits nothing. */
 export function escappPuzzleFor(key) {
-  return ESCAPP_PUZZLES.find((p) => p.key === key)?.id ?? null
+  return escappPuzzles().find((p) => p.key === key)?.id ?? null
 }
 
 /* Every puzzle id belonging to a map node, in order. */
 export function puzzleIdsForNode(nodeId) {
-  return ESCAPP_PUZZLES.filter((p) => p.node === nodeId).map((p) => p.id)
+  return escappPuzzles().filter((p) => p.node === nodeId).map((p) => p.id)
 }
 
-export const PRETEST_PUZZLE_ID = escappPuzzleFor('pretest')
-export const POSTTEST_PUZZLE_ID = escappPuzzleFor('posttest')
+/* The two tests are always part of a room, so these are always the first and
+   last puzzle — functions all the same, since how many lie between them is the
+   room's business. */
+export const pretestPuzzleId = () => escappPuzzleFor('pretest')
+export const posttestPuzzleId = () => escappPuzzleFor('posttest')
 
 /* The map nodes in puzzle order, each listed once however many puzzles it owns.
-   Derived from the table rather than from gameData, so escapp.js stays free of
-   game imports; `npm run check:escapp` asserts the two orders agree. */
-export const NODE_IDS_IN_PUZZLE_ORDER = [...new Set(
-  ESCAPP_PUZZLES.map((p) => p.node).filter(Boolean),
+   Derived from the table rather than from gameData's order, so a drift between
+   the two is caught by `npm run check:escapp` rather than in a classroom. */
+export const nodeIdsInPuzzleOrder = () => [...new Set(
+  escappPuzzles().map((p) => p.node).filter(Boolean),
 )]
 
 /* ============================================================
@@ -217,19 +251,19 @@ export function resumeTarget(solvedPuzzleIds) {
      Influencer Avenue needs both its labels and its verification. Finishing one
      of the two leaves the district open — which is the point of splitting it. */
   const nodeDone = (nodeId) => puzzleIdsForNode(nodeId).every((id) => solved.has(id))
-  const nodes = NODE_IDS_IN_PUZZLE_ORDER
+  const route = nodeIdsInPuzzleOrder()
   return {
     // The pre-test is done, so the intro and the portal arrival are behind us.
-    pretestSolved: solved.has(PRETEST_PUZZLE_ID),
+    pretestSolved: solved.has(pretestPuzzleId()),
     // Districts the server considers cleared.
-    doneNodeIds: nodes.filter(nodeDone),
+    doneNodeIds: route.filter(nodeDone),
     // Every district cleared → only the final conversation is left.
-    allNodesSolved: nodes.every(nodeDone),
-    posttestSolved: solved.has(POSTTEST_PUZZLE_ID),
+    allNodesSolved: route.every(nodeDone),
+    posttestSolved: solved.has(posttestPuzzleId()),
     /* The district to open next, or null when there is none left. The game
        lands the player on the map rather than inside this room: the map is the
        hub, it shows what was already cleared, and a room entered cold would
        skip its briefing. */
-    nextNodeId: nodes.find((nodeId) => !nodeDone(nodeId)) || null,
+    nextNodeId: route.find((nodeId) => !nodeDone(nodeId)) || null,
   }
 }

@@ -97,9 +97,13 @@ export default function EnterScreen() {
   const isLast = stepIndex === steps.length - 1
   const total = readingTime(step.text)
   const elapsed = clock.step === stepIndex ? clock.ms : 0
-  // debug: no reading wait — the buttons show at once
-  const canStart = isLast && (DEBUG || elapsed >= total)
-  const stepRead = DEBUG || elapsed >= total
+  /* The wait before a step can be left, gone on a no-wait day — which debug
+     mode always is (game/readingWait.js). This is the arrival's walkthrough of
+     the Map, the Bag and the Hints. The text still types at its normal speed;
+     what goes is being held here until it has finished. */
+  const noWait = !READING_WAITS
+  const canStart = isLast && (noWait || elapsed >= total)
+  const stepRead = noWait || elapsed >= total
   const doneSteps = useRef(new Set())
   const goNext = () => setStepIndex((i) => Math.min(steps.length - 1, i + 1))
   const goPrev = () => setStepIndex((i) => Math.max(0, i - 1))
