@@ -14,6 +14,9 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    # Writing the engine release asset needs this; the checks themselves do not.
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -65,8 +68,6 @@ jobs:
       - name: Publish it as a release asset
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
-        permissions:
-          contents: write
         with:
           tag_name: engine-v${{ steps.engine.outputs.version }}
           name: Engine ${{ steps.engine.outputs.version }}
