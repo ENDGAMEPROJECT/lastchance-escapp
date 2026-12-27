@@ -80,3 +80,7 @@ public/bg/obsolete_for_now/
 # were re-encoded from this; it is never served itself.
 public/transitions-videos/abduction-scene-1.mp4
 # ---------------------------------------------------------------------------
+
+# the engine shell packaged for the authoring tool (see .github/workflows/ci.yml)
+engine/
+engine-*.zip

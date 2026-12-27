@@ -31,3 +31,48 @@ jobs:
       # from the content in every language, catalogued images exist, and it builds.
       - name: Run checks
         run: npm run check:all
+
+      # ---- The engine the authoring tool puts inside an exported room ----
+      #
+      # Only the shell: the HTML, the hashed bundle, the Escapp client and the
+      # fonts it needs. Never the room's media — an exported room loads that
+      # from the site its content bundle names (media.baseUrl). The build is
+      # already relative-based (vite.config.js), so it runs wherever Escapp
+      # serves it from.
+      #
+      # Deliberately built with no VITE_* secrets in the environment: Vite
+      # inlines those at build time and a release asset is public. The guard
+      # refuses to publish a zip that carries one anyway.
+      - name: Package the engine for the authoring tool
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        id: engine
+        run: |
+          rm -rf dist engine
+          npm run build
+          mkdir engine
+          for item in index.html favicon.svg escapp.js escapp.js.LICENSE assets css fonts webfonts images; do
+            [ -e "dist/$item" ] && cp -R "dist/$item" engine/
+          done
+          if grep -rilE "data/xAPI|Basic [A-Za-z0-9+/=]{16,}" engine >/dev/null; then
+            echo "::error::the engine shell carries something shaped like an LRS credential"
+            exit 1
+          fi
+          version=$(node -p "require('./package.json').version")
+          (cd engine && zip -qr "../engine-$version.zip" .)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          ls -lh engine-*.zip
+
+      - name: Publish it as a release asset
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        permissions:
+          contents: write
+        with:
+          tag_name: engine-v${{ steps.engine.outputs.version }}
+          name: Engine ${{ steps.engine.outputs.version }}
+          body: |
+            The Escapp build of the game, without the room's media. This is
+            what the ENDGAME authoring tool puts inside an exported room —
+            see its `npm run sync-engine`.
+          files: engine-*.zip
+          make_latest: true
