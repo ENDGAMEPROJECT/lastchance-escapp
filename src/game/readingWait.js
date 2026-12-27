@@ -103,18 +103,31 @@ const pinnedArm = (() => {
       'room-on' | 'room-off'       the room itself asks for it, every run
 
     In that order of precedence, with the tab's own pin between debug and the
-    room — so only 'on' and 'off' are ever a day's own data. */
-export const READING_WAITS_ARM = forced !== null
-  ? (forced ? 'forced-on' : 'forced-off')
-  : DEBUG
-    ? 'forced-off'
-    : pinnedArm ?? roomArm() ?? (dayOfMonth % 2 === 0 ? 'on' : 'off')
+    room — so only 'on' and 'off' are ever a day's own data.
+
+    Worked out on FIRST USE, not when this module is evaluated: the room's own
+    setting lives in a content bundle, which is read before the first render but
+    after every module has been evaluated. Resolved eagerly, a room asking to
+    always wait (or never) would be read before its bundle existed and silently
+    ignored. Kept once worked out, so a run cannot change arm halfway. */
+let arm = null
+export function readingWaitsArm() {
+  if (arm) return arm
+  arm = forced !== null
+    ? (forced ? 'forced-on' : 'forced-off')
+    : DEBUG
+      ? 'forced-off'
+      : pinnedArm ?? roomArm() ?? (dayOfMonth % 2 === 0 ? 'on' : 'off')
+  /* Remember it for the rest of the tab, so midnight cannot move the ground
+     under a run. Not for debug: that is a developer reloading, not a run. */
+  if (!DEBUG) {
+    try { sessionStorage.setItem(PIN_KEY, arm) } catch { /* ignore */ }
+  }
+  return arm
+}
 
 /** True when this page load holds its feedback; false when it does not. */
-export const READING_WAITS = READING_WAITS_ARM.endsWith('-on') || READING_WAITS_ARM === 'on'
-
-/* Remember it for the rest of the tab, so midnight cannot move the ground
-   under a run. Not for debug: that is a developer reloading, not a run. */
-if (!DEBUG) {
-  try { sessionStorage.setItem(PIN_KEY, READING_WAITS_ARM) } catch { /* ignore */ }
+export function readingWaits() {
+  const value = readingWaitsArm()
+  return value === 'on' || value.endsWith('-on')
 }

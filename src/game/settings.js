@@ -26,7 +26,7 @@ export const DEBUG =
   (_params ? _params.has('debug') || !!DEBUG_SCREEN : false)
 
 import { roomSetting } from '../content/external.js'
-import { READING_WAITS } from './readingWait.js'
+import { readingWaits } from './readingWait.js'
 
 export const settings = {
   /* The fixed design resolution. The whole game is composed at this
@@ -69,7 +69,10 @@ export const settings = {
 
      `chatMs` is the chat bubbles, which have always run faster because the
      messages are short and the speaker is "typing" at you. */
-  typewriter: { letterMs: 25, holdMs: READING_WAITS ? 1500 : 0, chatMs: 12 },
+  /* A getter for the same reason as timerMinutes: a room can ask for its
+     waits to be always on or always off, and that is read from its content
+     bundle after this module is evaluated. */
+  typewriter: { letterMs: 25, get holdMs() { return readingWaits() ? 1500 : 0 }, chatMs: 12 },
 
   /* The portal trip (school ⇄ Physical Internet).
      video: true = play the tunnel video (PortalTunnel); the trip then lasts
