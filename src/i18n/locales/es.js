@@ -627,8 +627,8 @@ export default {
             ],
             "items": [
               "Haz clic en una publicación para seleccionarla, abre tu Mochila y usa la Tarjeta descodificadora de emojis. En la tarjeta, pulsa la letra de cada emoji de la nota adhesiva de la publicación, en orden.",
-              "Lee cada texto: un código de descuento personal significa PUBLI, una marca que le “envió” el producto significa REGALO, y un producto creado junto a una marca significa COLLAB.",
-              "MiraMoves es PUBLI, TechWithLeo es REGALO y ClaraSees es COLLAB."
+              "Lee cada texto: un código de descuento personal significa {label_paid}, una marca que le “envió” el producto significa {label_gifted}, y un producto creado junto a una marca significa {label_collab}.",
+              "MiraMoves es {label_paid}, TechWithLeo es {label_gifted} y ClaraSees es {label_collab}."
             ]
           },
           "search": {
@@ -661,7 +661,7 @@ export default {
             "items": [
               "El código está escondido en una de las herramientas de tu Mochila. Abre el Informe de datos y léelo con atención.",
               "Recorre el informe de arriba abajo y apunta cada número en negrita. Hay seis.",
-              "El código es 274181."
+              "El código es {door_code}."
             ]
           },
           "engine": {
@@ -688,7 +688,7 @@ export default {
         "items": [
           "Abre tu Mochila y usa la Linterna de la Verdad. Espera a que se cargue y después pasa el haz de luz despacio por los carteles oscuros.",
           "Bajo la luz, cada cartel muestra la verdad que esconde el anuncio. En cada uno hay una letra resaltada en rojo: apúntala.",
-          "Lee las cuatro letras rojas de izquierda a derecha a lo largo de la pared: forman CEBO. Escríbelo y abre la salida."
+          "Lee las cuatro letras rojas de izquierda a derecha a lo largo de la pared: forman {ads_code}. Escríbelo y abre la salida."
         ]
       },
       "persuasion": {
@@ -701,7 +701,7 @@ export default {
         "items": [
           "Arrastra cada marco de técnica al cartel que usa ese truco. Si aciertas, se rodea con un círculo una letra del cartel.",
           "Lee cada titular: pocas unidades disponibles es FOMO, millones de compradores es Prueba social, una promesa imposible es Exageración, una persona famosa es Recomendación de influencer, la culpa hacia tu familia es Apelación emocional y una cuenta atrás es Urgencia.",
-          "Lee las seis letras rodeadas de izquierda a derecha: TRAMPA. Haz clic en el ordenador y escríbela."
+          "Lee las seis letras rodeadas de izquierda a derecha: {persuasion_code}. Haz clic en el ordenador y escríbela."
         ]
       },
       "rouletteInvestigation": {
@@ -1515,7 +1515,7 @@ export default {
     },
     "persuasion": {
       "intro": "Una galería de anuncios llamativos. Cada uno representa una estrategia de persuasión de la publicidad: únelos arrastrando la estrategia al cartel.",
-      "solvedTitle": "Laboratorio de Persuasión superado: contraseña TRAMPA",
+      "solvedTitle": "Laboratorio de Persuasión superado: contraseña {persuasion_code}",
       "solvedText": "En cuanto sabes nombrar el truco (FOMO, urgencia, recomendación de influencer...) puedes reconocerlo la próxima vez y quizá deje de tener efecto en ti.",
       "learn": {
         "lead": "Detecta el truco.",
