@@ -11,6 +11,7 @@ import { useRoomProgress } from '../game/roomProgress.js'
 import RoomFrame from '../components/RoomFrame.jsx'
 import { useStage } from '../components/Stage.jsx'
 import { settings } from '../game/settings.js'
+import { ADS_POSTERS as POSTERS } from '../game/adsData.js'
 import './AdsCorridor.css'
 
 // Whether the flashlight darkens the room (see settings.adsCorridor).
@@ -26,17 +27,10 @@ const DARK_ROOM = settings.adsCorridor.darkRoom
    evidence clue for Max.
 
    Structural data (poster id, tint, image, and which i18n entry it uses) lives
-   here; all display text — including the highlighted code letter — comes from
-   i18n (rooms.ads.posters[textIndex].letter), so the letters can be set per
-   language. The array order is the on-wall display order; reading each poster's
-   letter left-to-right spells the exit code. */
-const POSTERS = [
-  // Display order 2 · 1 · 4 · 3. `textIndex` points at this poster's i18n text.
-  { id: 'prize', textIndex: 1, tint: 'gold', image: '2-get-gift.png' },
-  { id: 'trial', textIndex: 0, tint: 'blue', image: '1-get-offer.png' },
-  { id: 'virus', textIndex: 3, tint: 'purple', image: '4-get-protection.png' },
-  { id: 'rich', textIndex: 2, tint: 'green', image: '3-get-rich.png' },
-]
+   in game/adsData.js; all display text — including the highlighted code letter —
+   comes from i18n (rooms.ads.posters[textIndex].letter), so the letters can be
+   set per language. The array order is the on-wall display order; reading each
+   poster's letter left-to-right spells the exit code. */
 
 /* The beam's swoosh, scaled to how fast the player sweeps it.
 

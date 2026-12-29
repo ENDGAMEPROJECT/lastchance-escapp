@@ -307,8 +307,8 @@ function lettersPuzzle({ key, file, arrayName, i18nKey, byTextIndex }) {
 
 lettersPuzzle({
   key: 'ads-corridor',
-  file: 'src/rooms/AdsCorridor.jsx',
-  arrayName: 'POSTERS',
+  file: 'src/game/adsData.js',
+  arrayName: 'ADS_POSTERS',
   i18nKey: 'rooms.ads.posters',
   byTextIndex: true, // the wall order is not the i18n order
 })
