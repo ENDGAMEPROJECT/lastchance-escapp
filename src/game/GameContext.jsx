@@ -108,8 +108,13 @@ const baseInitialState = {
   get inventory() { return DEBUG ? Object.values(ITEMS) : startingItems() },
   evidence: [], // { id, label } collected clues to use on Max
   /* A getter for the same reason, since this object is built at import time;
-     spreading it resolves it to a number. */
+     spreading it resolves it to a number. It is only a placeholder: the real
+     value comes from Escapp (SYNC_ESCAPP_TIME), and nothing counts down until
+     it has. */
   get timeLeft() { return startSeconds() },
+  // Has a value from the Escapp server arrived yet? Until it has, the clock
+  // on screen is this build's own default and must not be trusted or ticked.
+  escappSynced: false,
   running: false,
   reducedMotion: false,
   // Portal-arrival walkthrough of the HUD: null (not shown) | 'map' | 'bag' | 'hints'
@@ -301,6 +306,11 @@ export function reducer(state, action) {
 
     case 'TICK': {
       if (!state.running) return state
+      /* Escapp owns this clock. Before its first value lands there is nothing
+         to count down from — ticking the room's own default would start a
+         second countdown minutes ahead of the team's real one, which is what
+         a player sees as two clocks that disagree. */
+      if (!state.escappSynced) return state
       const t = state.timeLeft - 1
       if (t <= 0) {
         /* Backstop only: the post-test now enters with the clock stopped, so
@@ -316,7 +326,7 @@ export function reducer(state, action) {
            the material over a clock. They finish at their own pace and face the
            friend when they choose; the map's Final Decision unlocks on timedOut
            so they can also end it at any moment. */
-        return { ...state, timeLeft: 0, running: false, timedOut: true }
+        return { ...state, timeLeft: 0, running: false, timedOut: true, escappSynced: true }
       }
       return { ...state, timeLeft: t }
     }
@@ -357,8 +367,8 @@ export function reducer(state, action) {
       if (['win', 'lose'].includes(state.screen)) return state
 
       const timeLeft = Math.max(0, Math.round(action.seconds))
-      if (timeLeft === state.timeLeft) return state
-      if (timeLeft > 0) return { ...state, timeLeft }
+      if (timeLeft === state.timeLeft) return state.escappSynced ? state : { ...state, escappSynced: true }
+      if (timeLeft > 0) return { ...state, timeLeft, escappSynced: true }
 
       /* Out of time. Before the run has actually started — someone opening a
          room whose clock already expired — show 00:00 but do NOT seal the
@@ -366,13 +376,13 @@ export function reducer(state, action) {
          here would drop a player into a lost run before the intro. Escapp
          decides whether they may take part at all. */
       if (['welcome', 'pretest', 'enter'].includes(state.screen)) {
-        return { ...state, timeLeft: 0 }
+        return { ...state, timeLeft: 0, escappSynced: true }
       }
       /* Out of time during the puzzles. The outcome is sealed — the friend buys
          whatever is argued later — but the player is NOT pulled out of the room
          they are in; the map's Final Decision unlocks so they can end it when
          they choose. Same contract as TICK. */
-      return { ...state, timeLeft: 0, running: false, timedOut: true }
+      return { ...state, timeLeft: 0, running: false, timedOut: true, escappSynced: true }
     }
 
     case 'SYNC_ESCAPP_PROGRESS': {
@@ -480,7 +490,7 @@ export function GameProvider({ children }) {
      own per-room storage (localStorage, so it outlives the tab), and the stamp
      identifying the current run. */
   const {
-    remainingTime, solvedPuzzleIds, solvedAtLoad, submitPuzzle, allSolved, storage, runStamp,
+    escapp, remainingTime, solvedPuzzleIds, solvedAtLoad, submitPuzzle, allSolved, storage, runStamp,
   } = useEscapp()
 
   /* Does the saved run belong to the run Escapp is currently serving? Read once
@@ -519,11 +529,20 @@ export function GameProvider({ children }) {
   /* ---- Escapp owns the clock and the solved puzzles. ---- */
 
   /* The escape room's remaining seconds, whenever the server reports them. The
-     local tick below only animates the gap between these updates. */
+     local tick below only animates the gap between these updates, and does not
+     run at all until the first one has arrived — the room's own default is not
+     the team's clock, and starting it would put a second countdown on screen
+     minutes ahead of Escapp's.
+
+     Without a client there is nothing to wait for: a debug or offline run has
+     only the local clock, so it is seeded from the room's own duration once. */
   useEffect(() => {
-    if (typeof remainingTime !== 'number') return
-    dispatch({ type: 'SYNC_ESCAPP_TIME', seconds: remainingTime })
-  }, [remainingTime])
+    if (typeof remainingTime === 'number') {
+      dispatch({ type: 'SYNC_ESCAPP_TIME', seconds: remainingTime })
+      return
+    }
+    if (!escapp && DEBUG) dispatch({ type: 'SYNC_ESCAPP_TIME', seconds: gameMinutes() * 60 })
+  }, [remainingTime, escapp])
 
   /* The character, remembered in Escapp's storage rather than ours. sessionStorage
      dies with the tab, and the character is exactly what the resume jump needs in

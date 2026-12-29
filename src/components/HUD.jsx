@@ -70,7 +70,7 @@ function ReminderArrow() {
 }
 
 export default function HUD() {
-  const { screen, activeNodeId, roomStarted, hintStep, timeLeft, inventory, evidence, progress, goMap, startGame, postDecision, enterTour, narrative, postTestPending } = useGame()
+  const { screen, activeNodeId, roomStarted, hintStep, timeLeft, escappSynced, inventory, evidence, progress, goMap, startGame, postDecision, enterTour, narrative, postTestPending } = useGame()
   const t = useT()
   const [bagOpen, setBagOpen] = useState(false)
   const [bagTab, setBagTab] = useState('tools') // 'tools' | 'evidence'
@@ -321,7 +321,10 @@ export default function HUD() {
   // Map/Bag shortcuts there too. (In debug the run starts straight on the map,
   // where both correctly appear.)
   const preGame = screen === 'welcome' || screen === 'pretest' || screen === 'enter'
-  const showTimer = !preGame && (screen !== 'posttest' || postDecision)
+  /* The clock belongs to Escapp. Until its first value arrives there is
+     nothing true to show, and showing this build's own default would put a
+     second countdown on screen that disagrees with the team's real one. */
+  const showTimer = !preGame && escappSynced && (screen !== 'posttest' || postDecision)
   const showNav = !preGame && screen !== 'posttest' && screen !== 'return'
   // The portal arrival walks the player through Map, Bag and Hints: the buttons
   // appear there for show until the final line finishes; then Map starts the run.
