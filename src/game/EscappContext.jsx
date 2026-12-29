@@ -150,7 +150,9 @@ export function EscappProvider({ children }) {
     /* 1. The client itself. It reads window.ESCAPP_APP_SETTINGS from the page:
           in production the Escapp server injects it, and in local dev the Vite
           plugin injects it from config.mjs (see vite.config.js). */
-    const client = clientSingleton || new window.ESCAPP(ESCAPP_CLIENT_SETTINGS)
+    /* A plain copy: the client writes the page's settings into the object it is
+       given, and linkedPuzzleIds is a getter, which cannot be written to. */
+    const client = clientSingleton || new window.ESCAPP({ ...ESCAPP_CLIENT_SETTINGS })
     clientSingleton = client
     setEscapp(client)
     setStorage(client.getStorage?.() || null)
