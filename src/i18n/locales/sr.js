@@ -72,7 +72,7 @@ export default {
       "titleAccent": "{friend:NIJE KUPIO|NIJE KUPILA}",
       "tag": "Ponuda je istekla, a ostalo je još {time}",
       "heading": "{player:Izneo|Iznela} si dokaze",
-      "body": "Pomoću dokaza koje si {player:prikupio|prikupila} širom fizičkog interneta, {player:pokazao|pokazala} si {friend_dative} da je oglas za tablet ‘NovaPad X’ najverovatnije prevara.",
+      "body": "Pomoću dokaza koje si {player:prikupio|prikupila} širom fizičkog interneta, {player:pokazao|pokazala} si {friend_dative} da je oglas za tablet ‘{product}’ najverovatnije prevara.",
       "evidenceHeading": "Predočeni dokazi",
       "posttest": "Post-test: ponovo razgovaraj sa {friend_instrumental}. Šta si {player:naučio|naučila} o prepoznavanju prevara, obavezi navođenja sponzorstava i tome zašto je ono što deluje „predobro da bi bilo istinito“ obično upravo to?",
       "again": "↻ Igraj ponovo",
@@ -523,7 +523,7 @@ export default {
             "items": [
               "Prevuci svaku fotografiju proizvoda u pretraživač i sačekaj rezultate. Zatim udari pečat na fotografiju sa odgovarajućom oznakom: Obmanjujući sadržaj, Generisano veštačkom inteligencijom ili Verifikovano.",
               "Stotine jeftinih kopija na veliko znače da proizvod nije ono što tvrde. Sajtovi sa AI umetnošću i provere činjenica znače da je slika generisana veštačkom inteligencijom. Nekoliko zvaničnih prodavnica sa sličnim cenama znači da je proizvod pravi.",
-              "Šolja: Obmanjujući sadržaj. NovaPad X: Generisano veštačkom inteligencijom. Bluetooth zvučnik: Verifikovano. Zatim pritisni “Potvrdi klasifikacije”."
+              "Šolja: Obmanjujući sadržaj. {product}: Generisano veštačkom inteligencijom. Bluetooth zvučnik: Verifikovano. Zatim pritisni “Potvrdi klasifikacije”."
             ]
           },
           "door": {
@@ -987,7 +987,7 @@ export default {
           "hint": "Proizvod je masovno proizveden, a prodaje se kao ručni rad."
         },
         {
-          "name": "Promotivna fotografija NovaPad X",
+          "name": "Promotivna fotografija {product}",
           "art": {
             "price": "6,000 RSD",
             "urgency": "Požuri! Ponuda ističe za kratko vreme!",
@@ -997,7 +997,7 @@ export default {
           "matches": [
             {
               "site": "fullfact.org",
-              "title": "NovaPad X: Da li je ova viralna ponuda predobra da bi bila istinita?"
+              "title": "{product}: Da li je ova viralna ponuda predobra da bi bila istinita?"
             },
             {
               "site": "promptgallery.art",
@@ -1005,11 +1005,11 @@ export default {
             },
             {
               "site": "fakedetector-ads-news.org",
-              "title": "LAŽNO JE! - Budite oprezni sa NovaPad X koji navodno sponzoriše LunaWears"
+              "title": "LAŽNO JE! - Budite oprezni sa {product} koji navodno sponzoriše LunaWears"
             },
             {
               "site": "lunawear.com-official.shop/",
-              "title": "Ponuda na ograničeno vreme - NovaPad sponzorisan od LunaWears za samo 49 €"
+              "title": "Ponuda na ograničeno vreme - {product} sponzorisan od LunaWears za samo {price_now}"
             },
             {
               "site": "mediamarket.shop",
@@ -1119,9 +1119,9 @@ export default {
         "profileB1": "godine {friend_accusative}",
         "profileP2": "(tinejdžer),",
         "profileB2": "interesovanja",
-        "profileP3": "(gejming, nova tehnologija i pretrage za NovaPad X) i",
+        "profileP3": "(gejming, nova tehnologija i pretrage za {product}) i",
         "profileB3": "nesigurnosti",
-        "profileP4": "(uklapanje, strah da će propustiti ponudu). Rezultat je bio jedan savršeno ciljani oglas: upravo ona ponuda za NovaPad X „90% popusta“. Nije slučajno što je {friend} video taj oglas.",
+        "profileP4": "(uklapanje, strah da će propustiti ponudu). Rezultat je bio jedan savršeno ciljani oglas: upravo ona ponuda za {product} „90% popusta“. Nije slučajno što je {friend} video taj oglas.",
         "logEvidence": "Zabeleži ovaj dokaz ✓",
         "nextBtn": "Sledeća jednačina →",
         "lastBtn": "Pogledaj profil {friend_accusative} →"
