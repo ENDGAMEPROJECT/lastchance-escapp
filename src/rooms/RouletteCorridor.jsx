@@ -106,7 +106,11 @@ export default function RouletteCorridor({ node }) {
   const resultLabel = results.length > 0
     ? segments[results.at(-1)]
     : (wheel.forced != null ? segments[wheel.forced] : '')
-  const feedbackText = wheelText(active, 'feedback', { result: resultLabel })
+  const feedbackText = wheelText(active, 'feedback', {
+    result: resultLabel,
+    // The main game's texts name the wheel's own slice as {landed}.
+    landed: wheel.forced != null ? segments[wheel.forced] : resultLabel,
+  })
   // A verified wheel's feedback must be read before Next / Finish unlocks;
   // the button is visible throughout, filling as the wait runs down.
   const feedback = useReadingGate(feedbackText, !!verified[active])
