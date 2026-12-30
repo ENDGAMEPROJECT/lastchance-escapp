@@ -184,7 +184,6 @@ export default function HUD() {
   const hintContext = getHintContext(screen, activeNodeId)
   const hintPlan = getHintPlan(screen, activeNodeId, progress)
   const objectiveNode = hintPlan.objectiveNode
-  const objectiveKey = hintPlan.objectiveKey
   const nodeObjectiveKey = objectiveNode ? `nodes.${objectiveNode.id}` : null
   // The room's briefing text, so it can be re-read after "Step inside".
   const roomIntroKey = screen === 'room' ? getRoomIntroKey(activeNodeId) : null
@@ -192,11 +191,15 @@ export default function HUD() {
   // Rooms with several stages report the one the player is on (hintStep), and
   // get that stage's hints (hints.room.<room>.steps.<step>). If a stage has no
   // hints in the dictionary yet, the room's general hints are used instead.
+  const asList = (key) => {
+    const value = t(key)
+    if (Array.isArray(value)) return value
+    return typeof value === 'string' && value && value !== key ? [value] : []
+  }
   const stepSetKey = screen === 'room' && hintStep ? `hints.${hintContext}.steps.${hintStep}` : null
-  const hintSetKey = stepSetKey && Array.isArray(t(`${stepSetKey}.items`)) ? stepSetKey : `hints.${hintContext}`
-  const asList = (value) => (Array.isArray(value) ? value : [])
-  const hints = asList(t(`${hintSetKey}.items`))
-  const hintPrompts = asList(t(`${hintSetKey}.prompts`))
+  const hintSetKey = stepSetKey && asList(`${stepSetKey}.items`).length > 0 ? stepSetKey : `hints.${hintContext}`
+  const hints = asList(`${hintSetKey}.items`)
+  const hintPrompts = asList(`${hintSetKey}.prompts`)
 
   // Hints open in order, one at a time: each next hint unlocks
   // settings.hints.unlockDelayMs after the previous one was read. Kept per
@@ -476,7 +479,6 @@ export default function HUD() {
        
         {showTimer && (
           <div className={`hud-timer ${low ? 'low' : ''} ${critical ? 'critical pulse' : ''}`}>
-            {/* <span className="hud-timer-label mono">{t('hud.tminus')}</span> */}
             <span className="hud-timer-val mono">{formatTime(timeLeft)}</span>
           </div>
         )}
@@ -582,11 +584,6 @@ export default function HUD() {
             <>
               <h4>{t(`${nodeObjectiveKey}.title`)}</h4>
               <p>{t(`${nodeObjectiveKey}.blurb`)}</p>
-            </>
-          ) : objectiveKey ? (
-            <>
-              <h4>{t(`hints.objectives.${objectiveKey}.title`)}</h4>
-              <p>{t(`hints.objectives.${objectiveKey}.text`)}</p>
             </>
           ) : (
             <p>{t('hints.noTarget')}</p>

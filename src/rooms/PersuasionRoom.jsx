@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useGame } from '../game/GameContext.jsx'
 import { useT } from '../i18n/index.jsx'
-import { bgUrl } from '../game/assets.js'
+import { bgUrl, assetUrl } from '../game/assets.js'
 import { playSound, preloadSound } from '../game/sound.js'
 import { useRoomProgress } from '../game/roomProgress.js'
 import { useRoomState } from '../game/useRoomState.js'
@@ -71,6 +71,38 @@ function glyphInk(mark) {
     bottom: baseline + m.actualBoundingBoxDescent,
     fontSize: parseFloat(cs.fontSize) || 16,
   }
+}
+
+/* Shrink a poster's headline and subtitle step-by-step until both fit inside
+   the fixed-size poster, stopping at a readable floor. Short copy already fits
+   and keeps its CSS size untouched. If copy still overflows at the floor,
+   align it to the top (.is-overflow) so only the end is clipped rather than
+   the opening lines. Runs before ring measurement so the frame's circle lands
+   on the letter's fitted position. */
+const MIN_POSTER_HEAD_PX = 9
+const MIN_POSTER_SUB_PX = 8
+function fitPosterText(el) {
+  const head = el?.querySelector('.pl-poster-head')
+  const sub = el?.querySelector('.pl-poster-sub')
+  if (!head || !sub) return
+  head.style.fontSize = ''
+  sub.style.fontSize = ''
+  el.classList.remove('is-overflow')
+  if (!el.clientHeight || !el.clientWidth) return
+
+  const overflows = () => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1
+  if (!overflows()) return
+
+  let headPx = parseFloat(getComputedStyle(head).fontSize) || 16
+  let subPx = parseFloat(getComputedStyle(sub).fontSize) || 12.8
+  while (overflows() && (headPx > MIN_POSTER_HEAD_PX || subPx > MIN_POSTER_SUB_PX)) {
+    headPx = Math.max(MIN_POSTER_HEAD_PX, Math.floor(headPx * 0.92 * 10) / 10)
+    subPx = Math.max(MIN_POSTER_SUB_PX, Math.floor(subPx * 0.92 * 10) / 10)
+    head.style.fontSize = `${headPx}px`
+    sub.style.fontSize = `${subPx}px`
+  }
+
+  if (overflows()) el.classList.add('is-overflow')
 }
 
 const FRAME_ORDER = ['emotional', 'fomo', 'urgency', 'social', 'influencer', 'exagg']
@@ -164,7 +196,9 @@ export default function PersuasionRoom({ node }) {
     const next = {}
     for (const p of POSTERS) {
       const el = posterRefs.current[p.id]
-      const mark = el?.querySelector('.pl-circled')
+      if (!el) continue
+      fitPosterText(el)
+      const mark = el.querySelector('.pl-circled')
       if (!mark) continue
       const w = mark.offsetWidth, h = mark.offsetHeight
       if (!w && !h) continue // not laid out yet — don't record a bogus 0,0
@@ -446,6 +480,7 @@ export default function PersuasionRoom({ node }) {
                 key={p.id}
                 ref={(el) => (posterRefs.current[p.id] = el)}
                 className={`pl-poster pl-${p.id} tint-${p.tint} ${over ? 'is-over' : ''}`}
+                style={{ '--poster-bg': `url("${assetUrl(`persuasion-lab/${p.id}.png`)}")` }}
               >
                 <div className="pl-poster-head">{inHead ? circleLetter(copy.headline, letter) : copy.headline}</div>
                 <div className="pl-poster-sub">{inHead ? copy.sub : circleLetter(copy.sub, letter)}</div>
@@ -550,7 +585,6 @@ export default function PersuasionRoom({ node }) {
 
                 {allPlaced ? (
                   <>
-                   {/*<p className="pl-term-prompt mono">{t('rooms.persuasion.termPrompt')}</p>*/}
                     <div className="pl-term-input row">
                       <span className="pl-term-caret mono">&gt;</span>
                       <input

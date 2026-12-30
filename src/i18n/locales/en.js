@@ -3,12 +3,8 @@ export default {
   "common": {
     "continue": "Continue →",
     "begin": "▶ Step inside",
-    "submit": "Submit",
-    "enter": "Enter",
     "next": "Next",
-    "locked": "Locked",
     "cleared": "✓ Cleared",
-    "enterNode": "Enter",
     "back": "Back",
     "close": "Close",
     "howToPlay": "How to play:"
@@ -40,7 +36,6 @@ export default {
   "hud": {
     "logo": "LAST CHANCE TO ESCAPE",
     "expires": "offer expires in",
-    "tminus": "T-MINUS",
     "map": "🗺 Map",
     "bag": "🎒 Bag",
     "muteSound": "Mute sound",
@@ -77,7 +72,7 @@ export default {
       "titleAccent": "DIDN'T BUY IT",
       "tag": "Offer expired with {time} to spare",
       "heading": "You made the case",
-      "body": "Using the evidence you gathered from across the physical internet, you showed {friend} that the advert for the ‘NovaPad X’ tablet was likely to be a scam.",
+      "body": "Using the evidence you gathered from across the physical internet, you showed {friend} that the advert for the ‘{product}’ tablet was likely to be a scam.",
       "evidenceHeading": "Evidence presented",
       "posttest": "Post-test: talk to {friend} again. What did you learn about spotting scams, disclosure, and why \"too good to be true\" usually is?",
       "again": "↻ Play again",
@@ -90,17 +85,11 @@ export default {
       "tag": "The countdown reached zero",
       "heading": "The offer got them first",
       "body": "Before you could finish gathering proof, the fake \"today only\" countdown did its job and {friend} bought {product}. That urgency was the whole trick.",
-      "lessonLabel": "Lesson:",
-      "lesson": "artificial urgency (\"only 3 left!\", \"offer ends in 5:00\") is designed to stop you from thinking. Slow down: a real deal will still be there tomorrow.",
       "again": "↻ Try again",
       "reasons": {
         "timeUp": {
           "heading": "The offer got them first",
           "body": "Before you could finish convincing {friend}, the fake \"today only\" countdown hit zero: and {friend} bought {product}. That urgency was the whole trick."
-        },
-        "choseBuy": {
-          "heading": "Out of arguments",
-          "body": "You ran out of ways to convince {friend}. Still unconvinced, {friend} decided to go for it and bought {product}."
         },
         "notEnoughEvidenceConvincing": {
           "heading": "Convincing: but not enough proof",
@@ -138,12 +127,13 @@ export default {
   },
   "story": {
     "product": {
-      "offerLabel": "40-minute deal"
+      "name": "NovaPad X",
+      "wasPrice": "€600",
+      "nowPrice": "€49",
+      "offerLabel": "{minutes}-minute deal"
     },
-    "roundLabel": "Round {n} · {title}",
     "respondPrompt": "Respond to {friend}",
     "you": "You",
-    "diagnosticNote": "No wrong answers here: just tell me what you think.",
     "rounds": [
       {
         "title": "The Timer",
@@ -171,7 +161,7 @@ export default {
         ],
         "why": "Exactly: the ticking clock is manufactured urgency, built to make you act before you think.",
         "nudge": "Think about what that ticking clock is really doing to you.",
-        "positiveFeedback": "So, even though they say there are 40 minutes left until an offer ends, it doesn’t actually end in 40 minutes...",
+        "positiveFeedback": "So, even though they say there are {minutes} minutes left until an offer ends, it doesn’t actually end in {minutes} minutes...",
         "negativeFeedback": "I don't know, that doesn't sound right.",
         "followUpQuestion": "Alright, what else?"
       },
@@ -237,20 +227,18 @@ export default {
     ],
     "pretest": {
       "eyebrow": "The Deal",
-      "debugTag": "Pre-test",
       "title": "A message from {friend}",
-      "opening": "Look at this! An influencer I follow just posted a flash sale: the €600 NovaPad X for only €49! There are just 40 minutes left on the countdown. I'm entering my card info right now.",
+      "opening": "Look at this! An influencer I follow just posted a flash sale: the {price_old} {product} for only {price_now}! There are just {minutes} minutes left on the countdown. I'm entering my card info right now.",
       "responses": [
         "Whatever the reason for the setup, I don't want to miss out before the clock hits zero! Plus, she's a massive influencer: she wouldn't post something random. But the weird part is how this ad even knew I wanted a tablet. It popped up right at the top of my feed.",
         "Look, there are a million theories about how algorithms and accounts handle ads, but I'm looking at the actual store page right now. It has the official brand logo, great reviews, and a secure checkout."
       ],
-      "endingFriend": "Look, you can dissect the page all you want, but everything seems fine to me! You're just being paranoid. The countdown's still running: you've got until it hits zero, forty minutes, to prove this is actually a scam. Otherwise, I'm hitting buy.",
+      "endingFriend": "Look, you can dissect the page all you want, but everything seems fine to me! You're just being paranoid. The countdown's still running: you've got until it hits zero, {minutes} minutes, to prove this is actually a scam. Otherwise, I'm hitting buy.",
       "endingYou": "Deal. Let's use your phone to get into the Physical Internet and see what that offer is hiding.",
       "begin": "▶ Look behind the screen"
     },
     "posttest": {
       "eyebrow": "The Final Call",
-      "debugTag": "Post-test",
       "title": "{friend} is having second thoughts",
       "opening": "You’re back. I’m still looking at the checkout page. Before you buy, tell me what you’ve learned about this offer.",
       "friend": {
@@ -273,24 +261,16 @@ export default {
       ],
       "convinced": "You've convinced me. Now I understand the warning signs and how this offer tried to influence me. I'm not buying the tablet.",
       "endingFriend": "Ugh, you've given me a lot to process, but I need to choose right now: the timer's about to hit zero. Based on everything we looked at, give it to me straight: do I close this tab and protect my data, or take the risk and buy it?",
-      "choiceClose": "Close the tab. It’s a scam.",
-      "choiceBuy": "Hit buy. Let’s risk it.",
       "retryFriend": "You haven't given me enough reasons not to buy it... There's still time before the offer expires: explain the points you haven't convinced me about yet",
-      "retryAgain": "Try again to convince {friend}",
-      "retryGiveUp": "Let {friend} buy the tablet"
-    },
-    "mastery": {
-      "banner": "One more time: I am still not convinced. Give me the strongest reason for each."
+      "retryAgain": "Try again to convince {friend}"
     }
   },
   "enter": {
     "eyebrow": "We are inside",
     "titleLead": "Welcome to the",
     "titleAccent": "PHYSICAL INTERNET",
-    "friendLine": "Alright: you've got {minutes} minutes to convince me this deal is a scam. If that clock hits zero, I'm buying {product}.",
+    "friendLine": "Alright: you've got {minutes} minutes to convince me this deal is a scam. If that clock hits zero, I'm buying the {product}.",
     "playerLine": "Yes, we have a deal. Let's uncover why this offer is a scam, and how it was built.",
-    "toolsTitle": "First, the gear",
-    "toolsIntro": "Two things travel with you everywhere in here. You'll find them in the bar at the top of the screen.",
     "clock": "⏱ {minutes}:00 starts the moment we start walking",
     "mission": "We’ll have to explore the districts, gather evidence of how the scam works, and make it back to school before the offer expires!",
     "mapText": "Your route through the Physical Internet. Travel from district to district: clear one to unlock the next, all the way to the final decision.",
@@ -308,50 +288,42 @@ export default {
     "start": {
       "title": "Start",
       "subtitle": "Pre-test · The message from {friend}",
-      "blurb": "Where it began: {friend} sent you the deal and asked what you think.",
-      "kind": "gate"
+      "blurb": "Where it began: {friend} sent you the deal and asked what you think."
     },
     "link-district": {
       "title": "Link District",
       "subtitle": "Puzzle 1 · Fraudulent Links",
-      "blurb": "A router-block of doors. Only one URL is the real store: block the fakes.",
-      "kind": "puzzle"
+      "blurb": "A router-block of doors. Only one URL is the real store: block the fakes."
     },
     "roulette-corridor": {
       "title": "Roulette Corridor",
       "subtitle": "Corridor · Gamified Bait",
-      "blurb": "Two wheels with tempting offers. Investigate how each tries to influence you.",
-      "kind": "corridor"
+      "blurb": "Two wheels with tempting offers. Investigate how each tries to influence you."
     },
     "influencer-avenue": {
       "title": "Influencer Avenue",
       "subtitle": "Puzzle 2 · Labels & Fakes",
-      "blurb": "Decode the sponsorship labels, then check which products are actually real.",
-      "kind": "puzzle"
+      "blurb": "Decode the sponsorship labels, then check which products are actually real."
     },
     "algorithm-room": {
       "title": "Algorithm Control Room",
       "subtitle": "Puzzle 3 · Personalization",
-      "blurb": "Feed the targeting equations to see how the algorithm profiles a person.",
-      "kind": "puzzle"
+      "blurb": "Feed the targeting equations to see how the algorithm profiles a person."
     },
     "ads-corridor": {
       "title": "Ads Corridor",
       "subtitle": "Corridor · The Truth Behind",
-      "blurb": "Shine the Truth Light on the posters to read what the ad really says.",
-      "kind": "corridor"
+      "blurb": "Shine the Truth Light on the posters to read what the ad really says."
     },
     "persuasion-room": {
       "title": "Persuasion Lab",
       "subtitle": "Puzzle 4 · Persuasion Techniques",
-      "blurb": "Frame each ad with the trick it uses. Reveal the letters, form the password.",
-      "kind": "puzzle"
+      "blurb": "Frame each ad with the trick it uses. Reveal the letters, form the password."
     },
     "final-decision": {
       "title": "Exit",
       "subtitle": "Convince {friend}",
-      "blurb": "Present your evidence before the offer countdown runs out.",
-      "kind": "final"
+      "blurb": "Present your evidence before the offer countdown runs out."
     }
   },
   "items": {
@@ -388,7 +360,6 @@ export default {
     "title": "Share Your Feedback",
     "opinionTitle": "What is your general opinion about the escape room? ",
     "opinionRange": "1 = Very poor, 2 = Poor, 3 = Neutral, 4 = Good, 5 = Very good",
-    "rateTitle": "Rate the following statements on a scale of 1-7",
     "rateRange": "1 = Strongly Disagree, 2 = Disagree, 3 = Somewhat Disagree , 4 = Neutral, 5 = Somewhat Agree, 6 = Agree, 7 = Strongly Agree).",
     "learningTitle": "How much did you learn?",
     "learningItems": [
@@ -451,20 +422,7 @@ export default {
   "hints": {
     "title": "Mission hints",
     "defaultPrompt": "I do not know how to use this clue yet.",
-    "briefLabel": "Mission status",
-    "progressLabel": "Mission progress",
-    "brief": {
-      "welcome": "Prepare your run",
-      "pretest": "Read the deal before you enter the network",
-      "map": "Choose the next district in the evidence trail",
-      "room": "Solve the district and log what you discover",
-      "posttest": "Use your evidence to protect {friend}",
-      "win": "Run complete: review what protected you",
-      "lose": "Time expired: review the warning signs"
-    },
     "stats": {
-      "time": "Time left",
-      "districts": "Districts",
       "tools": "Tools",
       "evidence": "Evidence"
     },
@@ -473,29 +431,6 @@ export default {
     "mapObjective": {
       "title": "Open {district}",
       "text": "This is the next available room in the investigation. Enter it from the map when you are ready to begin the challenge."
-    },
-    "objectives": {
-      "pretest": {
-        "title": "Complete the pre-test conversation",
-        "text": "Read the message from {friend}, choose the response that best explains your first impression, and use the final button to enter the Physical Internet."
-      },
-      "posttest": {
-        "title": "Make the final call",
-        "text": "Use the evidence you collected to explain the warning signs and decide whether {friend} should close the tab."
-      }
-    },
-    "pretest": {
-      "context": "Build your first impression before the investigation begins.",
-      "prompts": [
-        "I do not know how to recognise pressure in this offer.",
-        "I do not know what makes the influencer or page trustworthy.",
-        "I do not know which doubts I should carry into the investigation."
-      ],
-      "items": [
-        "Notice the countdown, the huge discount, and the promise of a limited-time deal.",
-        "Ask yourself whether the influencer, comments, and polished page are enough to prove the offer is safe.",
-        "Remember your initial suspicions. The districts ahead will give you clues to confirm them."
-      ]
     },
     "map": {
       "context": "Choose an unlocked district and follow the evidence trail.",
@@ -508,19 +443,6 @@ export default {
         "A bright station is ready to explore; a dim station is still locked.",
         "The districts are designed as a chain, so finishing one unlocks the next.",
         "Check your Bag after each solved district: new tools help with later puzzles."
-      ]
-    },
-    "posttest": {
-      "context": "Use what you discovered to help your friend make the final call.",
-      "prompts": [
-        "I do not know how to separate real evidence from persuasive decoration.",
-        "I do not know which warning signs matter most.",
-        "I do not know how to explain the risk before choosing."
-      ],
-      "items": [
-        "Separate manufactured urgency from a genuinely good offer.",
-        "Remember that a familiar creator or a polished page is not proof of safety.",
-        "Use the evidence in your Bag to explain the risk before choosing."
       ]
     },
     "room": {
@@ -588,8 +510,8 @@ export default {
             ],
             "items": [
               "Click a post to select it, then open your Bag and use the Emoji Decoding Card. On the card, press the letter for each emoji on the post's sticky note, in order.",
-              "Read each caption: a personal discount code means PAID, a brand that “sent” the product means GIFTED, and a product made together with a brand means COLLAB.",
-              "MiraMoves is PAID, TechWithLeo is GIFTED and ClaraSees is COLLAB."
+              "Read each caption: a personal discount code means {label_paid}, a brand that “sent” the product means {label_gifted}, and a product made together with a brand means {label_collab}.",
+              "MiraMoves is {label_paid}, TechWithLeo is {label_gifted} and ClaraSees is {label_collab}."
             ]
           },
           "search": {
@@ -601,7 +523,7 @@ export default {
             "items": [
               "Drag each product photo into the search engine and wait for the results. Then stamp the photo with the label that fits: Misleading Content, AI-generated or Verified.",
               "Hundreds of cheap wholesale copies mean the product is not what it claims to be. AI art sites and fact-checks mean the image is AI-generated. A few official stores with similar prices mean it is real.",
-              "Mug: Misleading Content. NovaPad X: AI-generated. Bluetooth speaker: Verified. Then press “Confirm classifications”."
+              "Mug: Misleading Content. {product}: AI-generated. Bluetooth speaker: Verified. Then press “Confirm classifications”."
             ]
           },
           "door": {
@@ -622,7 +544,7 @@ export default {
             "items": [
               "The code is hidden in one of the tools in your Bag. Open the Data Report and read it carefully.",
               "Go through the report from top to bottom and write down every number in bold. There are six of them.",
-              "The code is 274181."
+              "The code is {code_algorithmRoom}."
             ]
           },
           "engine": {
@@ -649,7 +571,7 @@ export default {
         "items": [
           "Open your Bag and use the Truth Flashlight. Wait for it to charge, then move the beam slowly over the dark posters.",
           "Under the light, each poster shows the truth behind the ad. In each one, a letter is highlighted in red: note it down.",
-          "Read the four red letters from left to right across the wall: they spell SAVE. Type it in and open the exit."
+          "Read the four red letters from left to right across the wall: they spell {ads_code}. Type it in and open the exit."
         ]
       },
       "persuasion": {
@@ -662,7 +584,7 @@ export default {
         "items": [
           "Drag each technique frame onto the poster that uses that trick. If it's right, a letter on the poster gets circled.",
           "Read each headline: few items left is FOMO, millions of buyers is Social Proof, an impossible promise is Exaggeration, a famous person is Influencer Endorsement, guilt about your family is Emotional Appeal, and a countdown is Urgency.",
-          "Read the six circled letters from left to right: FOOLED. Click the computer and type it in."
+          "Read the six circled letters from left to right: {persuasion_code}. Click the computer and type it in."
         ]
       },
       "rouletteInvestigation": {
@@ -678,24 +600,6 @@ export default {
           "Both wheels are rigged. MEGA SPIN always lands on a coupon, and GOLD RUSH never gives you a prize. Choose Rigged for both and read each explanation."
         ]
       }
-    },
-    "end": {
-      "win": {
-        "context": "You made it. Review the evidence that changed the decision.",
-        "items": [
-          "Name the red flags that mattered most.",
-          "Keep checking URLs, disclosures, targeting and urgency",
-          "A pause before buying is a powerful safety tool."
-        ]
-      },
-      "lose": {
-        "context": "The timer ran out, but the lesson is still available.",
-        "items": [
-          "Urgency interrupts careful thinking.",
-          "A countdown does not make an offer trustworthy.",
-          "Pause and verify through an independent source."
-        ]
-      }
     }
   },
   "rooms": {
@@ -703,12 +607,8 @@ export default {
       "intro": "A router with three doors. Each is a link claiming to be a store. Shut the fraudulent ones.",
       "solvedTitle": "Link District cleared · Emoji Decoding Card obtained 🔑",
       "solvedText": "You blocked every fake and learned what makes a URL suspicious. The card unlocks the labels in Influencer Avenue.",
-      "routerBadge": "Crossroads {current} / {total}",
       "peek": "🔍 Open to peek inside",
       "closeDoor": "✕ Close door",
-      "doorHelp": "Open a door to peek at the site inside · read the address · use “Block” to shut the fraudulent ones",
-      "tapToBlock": "Tap a door to block the link · tap again to unblock",
-      "addressHint": "The padlock & “https” mean the connection is private: NOT that the site is trustworthy.",
       "linkTip": "A link: you can only check its real security once you open it",
       "barNotSecure": "Not secure",
       "barLookalike": "⚠ Look-alike letters",
@@ -716,15 +616,10 @@ export default {
       "insecureConn": "Not secure: unencrypted http connection",
       "blockThis": "🔒 Block this link",
       "unblock": "↺ Unblock",
-      "inspect": "Inspect the address & preview.",
-      "realStore": "↧ real store",
       "blocked": "BLOCKED",
-      "hint": "Remember: block the fakes, keep the one real door open.",
       "nextRouter": "Advance to the next crossroads→",
       "finalRouter": "Advance to the next crossroads→",
       "reviewTitle": "Why those doors?",
-      "errStillOpenOld": "At least one fraudulent link is still open. Block every fake before continuing.",
-      "errBlockedSafeOld": "You blocked the real store! That is the one safe door: leave it open.",
       "justifyLeadLabel": "Why have you locked those doors?",
       "justifyLead": "Click on the warning signs",
       "justifyErrWrong": "HTTPS, a padlock or a familiar-looking name is not a warning sign by itself, but none proves a site is safe. A familiar name can hide a typo or look-alike letter: check the full domain for those specific differences.",
@@ -734,16 +629,11 @@ export default {
       "errStillOpen": "Link{plural} blocked: {count}. Block the two fraudulent links to continue.",
       "submitReasoning": "Submit reasoning",
       "preview": {
-        "newArrivals": "NEW ARRIVALS",
-        "storeCaption": "Effortless style, every day.",
-        "megaSale": "⚠ MEGA SALE: TODAY ONLY! ⚠",
-        "shopNow": "SHOP NOW!",
         "shopBar": "DISCOUNT SHOPZ ▤",
         "limited": "⚠ LIMITED TIME!!! ⚠"
       },
       "rounds": [
         {
-          "category": "Common suffixes",
           "prompt": "One is the real store. The others hide their true domain behind a familiar-looking name: read the whole address.",
           "notes": {
             "a": "The genuine domain: lunawear.com",
@@ -752,7 +642,6 @@ export default {
           }
         },
         {
-          "category": "HTTP vs HTTPS",
           "prompt": "Look at the very start of each address. Which connection is actually secure?",
           "notes": {
             "a": "https:// → an encrypted connection, and the real store.",
@@ -761,7 +650,6 @@ export default {
           }
         },
         {
-          "category": "Phishing attempts",
           "prompt": "These look almost identical to the real store. Inspect them character by character.",
           "notes": {
             "a": "The genuine magnumshop.com.",
@@ -792,13 +680,10 @@ export default {
         "brand": "LUNA WEARS"
       },
       "lunaAd3": {
-        "headline": "Tablet Nova",
         "headlineSecond": "Flash Sale!!",
-        "oldPrice": "€600",
-        "discount": "€49",
         "text": "Hurry up! Offer ends in limited time.",
         "cta": "BUY NOW!!",
-        "timePressure": "Only 40 mins left!!"
+        "timePressure": "Only {minutes} mins left!!"
       },
       "shoesAd1": {
         "headline": "BRAND NEW SNEAKERS",
@@ -809,7 +694,6 @@ export default {
       "shoesAd2": {
         "headline": "Break the rules.",
         "headlineSecond": "Be yourself.",
-        "text": "Special prices 1st week",
         "cta": "Don't miss out, get yours now",
         "brand": "THE SHOE FACTORY"
       },
@@ -866,7 +750,7 @@ export default {
           "title": "You won a discount coupon!",
           "coupon": "50% OFF"
         },
-        "retryBait": "“No prize this time! Keep spinning: your next try could be the big win!”",
+        "retryBait": "“{result} this time! Keep spinning: your next try could be the big win!”",
         "wheels": {
           "w1": {
             "name": "MEGA SPIN",
@@ -896,7 +780,7 @@ export default {
               "No prize"
             ],
             "rules": "Win a phone, a laptop or up to €100: give it a spin!",
-            "feedback": "This wheel was rigged to always land on \"No prize\". The big prizes on it can never be won: they are only there to keep you spinning. Every spin feels like a near miss, like you'll win next time, so you try again. Meanwhile you lose your time and attention, and the shop gets more time to show you its offers."
+            "feedback": "This wheel was rigged to always land on \"{result}\". The big prizes on it can never be won: they are only there to keep you spinning. Every spin feels like a near miss, like you'll win next time, so you try again. Meanwhile you lose your time and attention, and the shop gets more time to show you its offers."
           }
         },
         "debugSkip": "Skip roulette (debug)"
@@ -914,29 +798,16 @@ export default {
       "evidenceLabel": "The posts hid paid promotions, and the product photo was AI-generated with zero real results.",
       "stage1": {
         "howToSpot": "How do I know what type of post I am seeing?",
-        "badge": "Stage 1 / 2",
-        "tag": "Content labelling",
         "prompt": "Attach the sticky note with the correct label to each post.",
-        "openDecoder": "🔑 Open Decoder Card",
         "verified": "Verified",
         "viewPublication": "View Publication",
         "followersSuffix": "followers",
-        "cluesTitle": "Disclosure clues",
-        "decodeMe": "decode me →",
-        "trayTitle": "Drag a label onto each post",
-        "dropPlaceholder": "drop label",
-        "correct": "✓ {label}",
         "wrong": "✗ wrong label",
-        "learnLabel": "Why it matters:",
-        "learn": "sponsored content must be clearly labelled. A #ad, a gifted product, an affiliate link or a discount code all signal advertising: even when it is dressed up as a personal recommendation.",
-        "hint": "Tap or drag a label chip, then drop it on the matching post.",
         "commentsTitle": "Comments",
         "commentCount": "{count} comments",
         "likeComment": "Like comment by {name}",
         "checkPlacement": "Check labels",
-        "wrongPlacement": "Some labels are on the wrong post. Move them and check again.",
-        "selectPost": "Select Post",
-        "answerProgress": "{count} / {total}"
+        "wrongPlacement": "Some labels are on the wrong post. Move them and check again."
       },
       "stage1Done": {
         "title": "Hidden deals exposed!",
@@ -981,11 +852,6 @@ export default {
               "username": "gymtom",
               "text": "Just ordered with your code!"
             }
-          ],
-          "clues": [
-            "Discount code “MIRA20” in the caption",
-            "Affiliate link in bio",
-            "Long-term paid brand ambassador"
           ]
         },
         {
@@ -1014,11 +880,6 @@ export default {
               "username": "setupqueen",
               "text": "Please compare them with your old headset!"
             }
-          ],
-          "clues": [
-            "Tagged the brand as a creative partner",
-            "Co-designed the flavour together",
-            "“#ad” → worked jointly on the launch"
           ]
         },
         {
@@ -1047,34 +908,21 @@ export default {
               "username": "gymtom",
               "text": "Wait, I just ordered the other thing, can I combine? Lol."
             }
-          ],
-          "clues": [
-            "Received the product for free",
-            "No payment, no discount code",
-            "“gifted” disclosure in the corner"
           ]
         }
       ],
       "stage2": {
-        "stage1Cleared": "Stage 1 cleared ✓",
-        "badge": "Stage 2 / 2",
-        "tag": "Product legitimacy",
         "prompt": "Reverse-image-search each photo, then classify what it really is with the stamps below.",
-        "runSearch": "🔍 Run reverse image search",
         "engineBar": "reverse-image-search.io",
         "engineDrop": "Drag a product image here to reverse-search it",
         "trayLabel": "Your saved product images",
         "classifyPrompt": "So this product is…",
         "searching": "Searching the web",
         "matchesTitle": "Web matches found",
-        "resultTitle": "Search result",
         "errRunAll": "Run the reverse image search on every product before classifying it.",
         "errClassifyAll": "Classify all three products first.",
         "classifyCount": "Classified Products: {count} / {total}",
         "errWrong": "One or more classifications are wrong. Re-read what each search returned.",
-        "learnLabel": "Real tool, real habit:",
-        "learn": "a reverse image search checks whether a “handmade”, “unique” or “real” product photo is actually stolen, mass-produced across dozens of dropshipping stores, or AI-generated. No results at all can mean the image is fake.",
-        "hint": "Search first, then classify all three.",
         "confirm": "Confirm classifications →",
         "lookFirst": "Look at the results first to make a decision.",
         "scrollDown": "Look at the results first",
@@ -1092,15 +940,8 @@ export default {
         "title": "Besides the ad: what about the product?",
         "body": "Is the product what they claim? A reverse image search helps you check: you search with a photo, and it finds that exact picture or similar ones that appear online, so you can verify whether the image is really what the seller claims.",
         "instructions": "First reverse search the image. Then, look at the results to judge the product's authenticity.",
-        "useShop": "Love a piece of clothing you saw in a post? Reverse-search the photo to find where you can actually buy it.",
-        "useVerify": "Not sure an influencer's product is genuine? Reverse-search it to see if it's really unique: or the same mass-produced item everyone's selling.",
-        "searchLabel": "reverse image search",
         "searching": "Searching the web…",
         "dragHint": "↓ Drag the seller's photo into a reverse image search",
-        "queryCaption": "Seller says: “one-of-a-kind handmade jacket” · €180",
-        "resultsLabel": "Same photo found on:",
-        "takeawayLabel": "The catch:",
-        "takeaway": "That “unique handmade” jacket is the same mass-produced item selling for €9–14 on dozens of dropshipping shops. The photo gave it away.",
         "continue": "Now try it yourself →"
       },
       "products": [
@@ -1146,7 +987,7 @@ export default {
           "hint": "The product is massproduced and sold as handmade."
         },
         {
-          "name": "NovaPad X promo shot",
+          "name": "{product} promo shot",
           "art": {
             "price": "49€",
             "urgency": "Be quick! Offer ends in limited time!",
@@ -1156,7 +997,7 @@ export default {
           "matches": [
             {
               "site": "fullfact.org",
-              "title": "NovaPad X: Is This Viral Tablet Deal Too Good to Be True?"
+              "title": "{product}: Is This Viral Tablet Deal Too Good to Be True?"
             },
             {
               "site": "promptgallery.art",
@@ -1164,11 +1005,11 @@ export default {
             },
             {
               "site": "fakedetector-ads-news.org",
-              "title": "IT'S FAKE! - Be careful with the NovaPad X supposedly sponsored by LunaWears"
+              "title": "IT'S FAKE! - Be careful with the {product} supposedly sponsored by LunaWears"
             },
             {
               "site": "lunawear.com-official.shop/",
-              "title": "Limited Time Offer - NovaPad Sponsored By LunaWears For Only €49"
+              "title": "Limited Time Offer - {product} Sponsored By LunaWears For Only {price_now}"
             },
             {
               "site": "mediamarket.shop",
@@ -1222,8 +1063,6 @@ export default {
       },
       "decoder": {
         "title": "🔑 Emoji Decoding Card",
-        "noCard": "You would normally have earned this card back in Link District: here it is anyway.",
-        "help": "Match each emoji on a sticky-note to its letter to read the hidden label.",
         "noSelection": "No post selected",
         "erase": "Delete last letter"
       },
@@ -1246,12 +1085,9 @@ export default {
       "evidence": "The ad was hand-picked by an algorithm using {friend}’s age, interests and insecurities.",
       "unlock": {
         "badge": "ACCESS · Algorithm Control Room",
-        "prompt": "Enter the six-digit code.",
-        "error": "Access denied: that code is wrong.",
-        "submit": "Unlock →"
+        "prompt": "Enter the six-digit code."
       },
       "choice": {
-        "badge": "System question · privacy trade-off",
         "prompt": "Which future do you want?",
         "optionATag": "Option A",
         "optionABefore": "See",
@@ -1270,28 +1106,23 @@ export default {
       },
       "equations": {
         "feedbackTitle": "Equation solved: why this ad?",
-        "badge": "Targeting engine · solve every equation",
         "prompt": "Fill the missing slot to complete each person's ad.",
         "adTitle": "Ad",
         "adFlag": "AD EXPOSED",
         "slotPlaceholder": "drop tile",
-        "stepBadge": "Equation {n} / {total}",
         "profileBadge": "Profile complete",
         "dragHint": "Drag the missing factor into the equation: the one that fits this exact person.",
         "wrongHint": "That factor doesn’t fit this person. Look at what the ad is really selling.",
-        "navTerminal": "Ad Terminal",
         "terminalTitle": "AD-OUTPUT TERMINAL",
         "profileTitle": "▚ PROFILE RECONSTRUCTED ▚",
         "profileP1": "The engine cross-referenced",
         "profileB1": "{friend}’s age",
         "profileP2": "(a teenager),",
         "profileB2": "interests",
-        "profileP3": "(gaming, new tech and searches for the NovaPad X) and",
+        "profileP3": "(gaming, new tech and searches for the {product}) and",
         "profileB3": "insecurities",
-        "profileP4": "(fitting in, fear of missing the deal). Out came one perfectly-aimed ad: the exact NovaPad X “90% off” offer. It was never a coincidence {friend} saw it.",
+        "profileP4": "(fitting in, fear of missing the deal). Out came one perfectly-aimed ad: the exact {product} “90% off” offer. It was never a coincidence {friend} saw it.",
         "logEvidence": "Log this evidence ✓",
-        "finalLessonTitle": "What you learned",
-        "finalLesson": "Personalised ads combine your activity, interests, and insecurities to target you.",
         "nextBtn": "Next equation →",
         "lastBtn": "See {friend}’s profile →"
       },
@@ -1369,11 +1200,11 @@ export default {
             "result": "INTERESTED"
           },
           {
-            "text": "Stayed on the project page for 2 minutes.",
+            "text": "Stayed on the project page for {door_digit_1} min.",
             "result": "INTERESTED"
           },
           {
-            "text": "Saw 7 new reviews.",
+            "text": "New reviews seen: {door_digit_2}.",
             "result": "INTERESTED"
           },
           {
@@ -1385,15 +1216,15 @@ export default {
             "result": "BACKTRACK"
           },
           {
-            "text": "User scrolls for 4 minutes.",
+            "text": "User scrolls for {door_digit_3} min.",
             "result": "LOOKING FOR MORE"
           },
           {
-            "text": "Added 1 item to cart.",
+            "text": "Items added to cart: {door_digit_4}.",
             "result": "INTEREST SIGNAL"
           },
           {
-            "text": "Spent 8 minutes on the same page.",
+            "text": "Spent {door_digit_5} min on the same page.",
             "result": "HESITATION"
           },
           {
@@ -1401,13 +1232,12 @@ export default {
             "result": "CONVERSION"
           },
           {
-            "text": "Bought 1 item.",
+            "text": "Items bought: {door_digit_6}.",
             "result": "PURCHASE"
           }
         ]
       },
       "door": {
-        "badge": "Control Room · Sealed",
         "prompt": "The Algorithm Control Room is locked. Find the six digits, then use the keypad to enter the code.",
         "action": "Use the keypad →"
       }
@@ -1416,28 +1246,12 @@ export default {
       "intro": "A neon service tunnel plastered with four glowing ad posters. They look generous. They are not.",
       "solvedTitle": "Corridor cleared: you read the fine print",
       "solvedText": "These ads draw your attention immediately with free stuff, promises of getting rich, imminent danger... Be wary of any content that triggers a very strong emotional reaction in you.",
-      "pickup": "You pick up the Truth Flashlight 🔦",
-      "torchCharging": "🔦 Charging…",
-      "torchOn": "🔦 Flashlight ON",
-      "torchOff": "🔦 Truth Flashlight",
-      "hintCharging": "The cheap torch flickers awake: bait ads love to waste a moment of your time…",
-      "hintOn": "Sweep the beam across the dark wall: each poster lights up and reveals the truth.",
-      "hintOff": "Switch it on, then sweep the beam over the posters to reveal what they really say.",
       "glossyCta": "TAP TO CLAIM →",
       "fineprint": "* terms & conditions apply",
-      "truthTag": "THE TRUTH",
-      "codeFragment": "hidden letter:",
-      "shineRevealed": "✓ Revealed",
-      "shineReady": "🔦 Shine light here",
-      "shineOff": "Turn on the light first",
-      "codeAssembled": "ACCESS CODE assembled:",
-      "codeLetters": "S-A-V-E",
       "exitLabel": "Enter the 4-letter code to open the exit",
       "exitPlaceholder": "????",
       "exitButton": "Open exit →",
       "errCode": "That is not the code. Illuminate all four posters and read the letters hiding in the fine print.",
-      "learnLabel": "Read the fine print.",
-      "learn": "Ads shouting “free”, “you won” or “€0 today” usually hide the real cost in tiny print below: always read what you are actually agreeing to before you tap.",
       "evidence": "Behind the “free trial” ad was a hidden €59/month auto-renewing subscription.",
       "posters": [
         {
@@ -1476,22 +1290,11 @@ export default {
     },
     "persuasion": {
       "intro": "A gallery of glossy ads. Each one leans on a single persuasion trick: name it by framing the poster.",
-      "solvedTitle": "Persuasion Lab cleared: password FOOLED",
+      "solvedTitle": "Persuasion Lab cleared: password {persuasion_code}",
       "solvedText": "Once you can name the trick: FOMO, urgency, a borrowed celebrity: it stops working on you. That is the whole defence.",
-      "learn": {
-        "lead": "Spot the trick.",
-        "body": "Ads persuade with named techniques: FOMO (fear of missing out), social proof (\"everyone's buying it\"), exaggeration, influencer endorsement, emotional appeal and urgency. Real campaigns often stack several of these at once to slip past your judgement."
-      },
-      "trayLabel": "TECHNIQUE FRAMES",
       "hints": {
-        "start": "Drag and drop each technique frame onto the matching poster.",
-        "allDone": "All six framed: the letters spell a password. Click the computer to type it in.",
-        "correct": "Correct: a letter surfaced. Keep framing the rest.",
-        "wrong": "That technique does not match this ad. Frame returned: try another.",
-        "wrongSpecific": "Not quite. Look again: {clue}"
+        "start": "Drag and drop each technique frame onto the matching poster."
       },
-      "dragHint": "Drag onto its poster",
-      "count": "Framed {matched} / {total}",
       "posters": [
         {
           "headline": "ONLY 3 LEFT IN STOCK!",
@@ -1532,20 +1335,14 @@ export default {
         "emotional": "Emotional Appeal",
         "urgency": "Urgency"
       },
-      "passwordLearn": {
-        "lead": "Named and disarmed.",
-        "body": "Six posters, six tricks. The letters they hid, read left to right, are the exit password: proof you saw through every one."
-      },
       "openComputer": "Use the computer →",
       "closeComputer": "Close the screen",
       "termBar": "PERSUASION-LAB · EXIT TERMINAL",
-      "termPrompt": "> Enter the password formed by the revealed letters:",
       "termLocked": "Frame all six posters to reveal the password letters.",
       "termPlaceholder": "type the password",
       "termInputLabel": "Exit password",
       "unlock": "Unlock →",
       "pwError": "Access denied. Read the glowing letters in poster order and try again.",
-      "hiddenLetter": "hidden letter {letter}",
       "evidence": "Every poster used a named persuasion trick: FOMO, social proof, urgency and more.",
       "info": {
         "button": "Persuasion techniques",

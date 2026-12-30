@@ -3,12 +3,8 @@ export default {
   "common": {
     "continue": "Jatka →",
     "begin": "▶ Astu sisään",
-    "submit": "Lähetä",
-    "enter": "Siirry",
     "next": "Seuraava",
-    "locked": "Lukittu",
     "cleared": "✓ Selvitetty",
-    "enterNode": "Siirry sisään",
     "back": "Takaisin",
     "close": "Sulje",
     "howToPlay": "Näin pelaat:"
@@ -40,7 +36,6 @@ export default {
   "hud": {
     "logo": "VIIMEINEN MAHDOLLISUUS PAETA",
     "expires": "tarjous päättyy",
-    "tminus": "T-MIINUS",
     "map": "🗺 Kartta",
     "bag": "🎒 Reppu",
     "muteSound": "Mykistä äänet",
@@ -77,7 +72,7 @@ export default {
       "titleAccent": "EI OSTANUT SITÄ",
       "tag": "Tarjous päättyi, aikaa jäi {time}",
       "heading": "Sait perustelut läpi",
-      "body": "Fyysisestä internetistä keräämilläsi todisteilla osoitit {friend_allative}, että ‘NovaPad X’ -tabletin mainos oli todennäköisesti huijaus.",
+      "body": "Fyysisestä internetistä keräämilläsi todisteilla osoitit {friend_allative}, että ‘{product}’ -tabletin mainos oli todennäköisesti huijaus.",
       "evidenceHeading": "Esitetyt todisteet",
       "posttest": "Lopputesti: puhu {friend_allative} uudelleen. Mitä opit huijausten tunnistamisesta, mainosmerkinnöistä ja siitä, miksi \"liian hyvää ollakseen totta\" yleensä on?",
       "again": "↻ Pelaa uudelleen",
@@ -90,17 +85,11 @@ export default {
       "tag": "Laskuri saavutti nollan",
       "heading": "Tarjous ehti ensin",
       "body": "Ennen kuin ehdit kerätä todisteet loppuun, valheellinen \"vain tänään\" -laskuri teki tehtävänsä ja {friend} osti {product}. Juuri se kiire oli koko kikka.",
-      "lessonLabel": "Opetus:",
-      "lesson": "keinotekoinen kiire (\"vain 3 jäljellä!\", \"tarjous päättyy 5:00\") on suunniteltu estämään järkevää ajattelua. Hidasta: oikea tarjous on huomennakin olemassa.",
       "again": "↻ Yritä uudelleen",
       "reasons": {
         "timeUp": {
           "heading": "Tarjous ehti ensin",
           "body": "Ennen kuin ehdit vakuuttaa {friend_genitive}, valheellinen \"vain tänään\" -laskuri nollautui ja {friend} osti {product}. Juuri se kiire oli koko kikka."
-        },
-        "choseBuy": {
-          "heading": "Perustelut loppuivat",
-          "body": "Sinulta loppuivat keinot vakuuttaa {friend}. Yhä vakuuttumatta {friend} päätti ottaa riskin ja osti {product}."
         },
         "notEnoughEvidenceConvincing": {
           "heading": "Vakuuttavaa: mutta todisteita liian vähän",
@@ -138,12 +127,13 @@ export default {
   },
   "story": {
     "product": {
-      "offerLabel": "40 minuutin tarjous"
+      "name": "NovaPad X",
+      "wasPrice": "€600",
+      "nowPrice": "€49",
+      "offerLabel": "{minutes} minuutin tarjous"
     },
-    "roundLabel": "Kierros {n} · {title}",
     "respondPrompt": "Vastaa {friend_allative}",
     "you": "Sinä",
-    "diagnosticNote": "Tässä ei ole vääriä vastauksia: kerro vain, mitä ajattelet.",
     "rounds": [
       {
         "title": "Ajastin",
@@ -171,7 +161,7 @@ export default {
         ],
         "why": "Juuri niin: tikittävä kello on keinotekoista kiirettä, rakennettu saamaan sinut toimimaan ennen kuin ehdit ajatella.",
         "nudge": "Mieti, mitä tuo tikittävä kello oikeasti tekee sinulle.",
-        "positiveFeedback": "Vaikka siis sanotaan, että tarjouksen päättymiseen on 40 minuuttia, se ei todellisuudessa pääty 40 minuutin kuluttua...",
+        "positiveFeedback": "Vaikka siis sanotaan, että tarjouksen päättymiseen on {minutes} minuuttia, se ei todellisuudessa pääty {minutes} minuutin kuluttua...",
         "negativeFeedback": "En tiedä, tuo ei kuulosta oikealta.",
         "followUpQuestion": "Selvä, mitä muuta?"
       },
@@ -237,20 +227,18 @@ export default {
     ],
     "pretest": {
       "eyebrow": "Tarjous",
-      "debugTag": "Alkutesti",
       "title": "Viesti {friend_ablative}",
-      "opening": "Katso tätä! Seuraamani vaikuttaja julkaisi juuri pikatarjouksen: €600 maksava NovaPad X nyt vain €49! Laskurissa on enää 40 minuuttia. Syötän korttitietojani juuri nyt.",
+      "opening": "Katso tätä! Seuraamani vaikuttaja julkaisi juuri pikatarjouksen: {price_old} maksava {product} nyt vain {price_now}! Laskurissa on enää {minutes} minuuttia. Syötän korttitietojani juuri nyt.",
       "responses": [
         "Oli syy mikä tahansa, en halua jäädä paitsi ennen kuin kello nollautuu! Ja hän on valtava vaikuttaja: ei hän mitä tahansa julkaisisi. Outoa on se, mistä tämä mainos tiesi, että halusin tabletin. Se ilmestyi suoraan syötteeni kärkeen.",
         "Kuule, algoritmeista ja tileistä on miljoona teoriaa, mutta katson juuri nyt itse kaupan sivua. Siinä on virallinen brändilogo, loistavat arvostelut ja turvallinen kassa."
       ],
-      "endingFriend": "Kuule, voit pilkkoa sivua miten haluat, mutta minusta kaikki näyttää ihan hyvältä! Sinä vain vainoharhailet. Laskuri käy yhä: sinulla on siihen asti kun se nollautuu, neljäkymmentä minuuttia, aikaa todistaa, että tämä on oikeasti huijaus. Muuten painan ostaa.",
+      "endingFriend": "Kuule, voit pilkkoa sivua miten haluat, mutta minusta kaikki näyttää ihan hyvältä! Sinä vain vainoharhailet. Laskuri käy yhä: sinulla on siihen asti kun se nollautuu, {minutes} minuuttia, aikaa todistaa, että tämä on oikeasti huijaus. Muuten painan ostaa.",
       "endingYou": "Sovittu. Mennään puhelimesi kautta Fyysiseen internetiin katsomaan, mitä tuo tarjous piilottaa.",
       "begin": "▶ Katso ruudun taakse"
     },
     "posttest": {
       "eyebrow": "Lopullinen ratkaisu",
-      "debugTag": "Lopputesti",
       "title": "{friend} alkaa epäröidä",
       "opening": "Tulit takaisin. Katselen yhä maksusivua. Ennen kuin ostan, kerro, mitä opit tästä tarjouksesta.",
       "friend": {
@@ -273,14 +261,8 @@ export default {
       ],
       "convinced": "Sait minut vakuuttuneeksi. Nyt ymmärrän varoitusmerkit ja sen, miten tämä tarjous yritti vaikuttaa minuun. En osta tablettia.",
       "endingFriend": "Huh, annoit paljon sulateltavaa, mutta minun on valittava juuri nyt: ajastin on nollautumassa. Kaiken näkemämme perusteella, sano suoraan: suljenko tämän välilehden ja suojaan tietoni, vai otanko riskin ja ostan?",
-      "choiceClose": "Sulje välilehti. Se on huijaus.",
-      "choiceBuy": "Paina ostaa. Otetaan riski.",
       "retryFriend": "Et ole antanut minulle tarpeeksi syitä jättää sitä ostamatta... Aikaa on vielä ennen tarjouksen päättymistä: selitä ne kohdat, joista et ole vielä vakuuttanut minua",
-      "retryAgain": "Yritä vakuuttaa {friend_nominative} uudelleen",
-      "retryGiveUp": "Anna {friend_genitive} ostaa tabletti"
-    },
-    "mastery": {
-      "banner": "Vielä kerran: en ole vieläkään vakuuttunut. Anna kustakin vahvin perustelu."
+      "retryAgain": "Yritä vakuuttaa {friend_nominative} uudelleen"
     }
   },
   "enter": {
@@ -289,8 +271,6 @@ export default {
     "titleAccent": "FYYSISEEN INTERNETIIN",
     "friendLine": "Selvä: sinulla on {minutes} minuuttia aikaa vakuuttaa minut, että tämä tarjous on huijaus. Jos kello nollautuu, ostan {product}.",
     "playerLine": "Kyllä, sovittu. Selvitetään, miksi tämä tarjous on huijaus ja miten se on rakennettu.",
-    "toolsTitle": "Ensin varusteet",
-    "toolsIntro": "Kaksi asiaa kulkee mukanasi kaikkialla täällä. Löydät ne näytön yläreunan palkista.",
     "clock": "⏱ {minutes}:00 alkaa sillä hetkellä kun lähdemme kävelemään",
     "mission": "Meidän on tutkittava kaupunginosat, kerättävä todisteet huijauksen toiminnasta ja ehdittävä takaisin kouluun ennen kuin tarjous päättyy!",
     "mapText": "Reittisi Fyysisen internetin halki. Matkaa kaupunginosasta toiseen: selvitä yksi avataksesi seuraavan, aina lopulliseen päätökseen asti.",
@@ -308,50 +288,42 @@ export default {
     "start": {
       "title": "Alku",
       "subtitle": "Alkutesti · Viesti {friend_ablative}",
-      "blurb": "Tästä kaikki alkoi: {friend} lähetti sinulle tarjouksen ja kysyi mielipidettäsi.",
-      "kind": "gate"
+      "blurb": "Tästä kaikki alkoi: {friend} lähetti sinulle tarjouksen ja kysyi mielipidettäsi."
     },
     "link-district": {
       "title": "Linkkikaupunginosa",
       "subtitle": "Pulma 1 · Petolliset linkit",
-      "blurb": "Reitittimen ovirivi. Vain yksi URL on oikea kauppa: estä väärennökset.",
-      "kind": "puzzle"
+      "blurb": "Reitittimen ovirivi. Vain yksi URL on oikea kauppa: estä väärennökset."
     },
     "roulette-corridor": {
       "title": "Rulettikäytävä",
       "subtitle": "Käytävä · Pelillistetty syötti",
-      "blurb": "Kaksi pyörää houkuttelevine tarjouksineen. Tutki, miten kumpikin yrittää vaikuttaa sinuun.",
-      "kind": "corridor"
+      "blurb": "Kaksi pyörää houkuttelevine tarjouksineen. Tutki, miten kumpikin yrittää vaikuttaa sinuun."
     },
     "influencer-avenue": {
       "title": "Vaikuttajabulevardi",
       "subtitle": "Pulma 2 · Merkinnät ja väärennökset",
-      "blurb": "Pura kaupallisten yhteistöiden merkintäkoodit ja tarkista, mitkä tuotteet ovat oikeasti aitoja.",
-      "kind": "puzzle"
+      "blurb": "Pura kaupallisten yhteistöiden merkintäkoodit ja tarkista, mitkä tuotteet ovat oikeasti aitoja."
     },
     "algorithm-room": {
       "title": "Algoritmin valvomo",
       "subtitle": "Pulma 3 · Personointi",
-      "blurb": "Syötä kohdennusyhtälöt nähdäksesi, miten algoritmi profiloi ihmisen.",
-      "kind": "puzzle"
+      "blurb": "Syötä kohdennusyhtälöt nähdäksesi, miten algoritmi profiloi ihmisen."
     },
     "ads-corridor": {
       "title": "Mainoskäytävä",
       "subtitle": "Käytävä · Totuus taustalla",
-      "blurb": "Valaise julisteita Totuuslampulla lukeaksesi, mitä mainos oikeasti sanoo.",
-      "kind": "corridor"
+      "blurb": "Valaise julisteita Totuuslampulla lukeaksesi, mitä mainos oikeasti sanoo."
     },
     "persuasion-room": {
       "title": "Suostuttelulaboratorio",
       "subtitle": "Pulma 4 · Suostuttelun keinot",
-      "blurb": "Kehystä jokainen mainos sen käyttämällä kikalla. Paljasta kirjaimet ja muodosta salasana.",
-      "kind": "puzzle"
+      "blurb": "Kehystä jokainen mainos sen käyttämällä kikalla. Paljasta kirjaimet ja muodosta salasana."
     },
     "final-decision": {
       "title": "Uloskäynti",
       "subtitle": "Vakuuta {friend_nominative}",
-      "blurb": "Esitä todisteesi ennen kuin tarjouksen laskuri nollautuu.",
-      "kind": "final"
+      "blurb": "Esitä todisteesi ennen kuin tarjouksen laskuri nollautuu."
     }
   },
   "items": {
@@ -388,7 +360,6 @@ export default {
     "title": "Jaa palautteesi",
     "opinionTitle": "Mikä on yleinen mielipiteesi pakohuonepelistä",
     "opinionRange": "1 = Erittäin huono, 2 = Huono, 3 = Neutraali, 4 = Hyvä, 5 = Erittäin hyvä",
-    "rateTitle": "Arvioi seuraavat väittämät asteikolla 1-7",
     "rateRange": "1 = Vahvasti eri mieltä, 2 = Eri mieltä, 3 = Jossain määrin eri mieltä , 4 = Neutraali, 5 = Jossain määrin samaa mieltä, 6 = Samaa mieltä, 7 = Vahvasti samaa mieltä).",
     "learningTitle": "Kuinka paljon opit?",
     "learningItems": [
@@ -451,20 +422,7 @@ export default {
   "hints": {
     "title": "Tehtävävinkit",
     "defaultPrompt": "En vielä tiedä, miten tätä vihjettä käytetään.",
-    "briefLabel": "Tehtävän tila",
-    "progressLabel": "Tehtävän edistyminen",
-    "brief": {
-      "welcome": "Valmistaudu kierrokseen",
-      "pretest": "Lue tarjous ennen kuin astut verkkoon",
-      "map": "Valitse seuraava kaupunginosa todistepolulta",
-      "room": "Ratkaise kaupunginosa ja kirjaa löytösi",
-      "posttest": "Käytä todisteitasi suojellaksesi {friend_partitive}",
-      "win": "Kierros valmis: kertaa, mikä suojeli sinua",
-      "lose": "Aika loppui: kertaa varoitusmerkit"
-    },
     "stats": {
-      "time": "Aikaa jäljellä",
-      "districts": "Kaupunginosat",
       "tools": "Työkalut",
       "evidence": "Todisteet"
     },
@@ -473,29 +431,6 @@ export default {
     "mapObjective": {
       "title": "Avaa {district}",
       "text": "Tämä on tutkimuksen seuraava avoin huone. Siirry sinne kartalta, kun olet valmis aloittamaan haasteen."
-    },
-    "objectives": {
-      "pretest": {
-        "title": "Käy alkutestin keskustelu loppuun",
-        "text": "Lue {friend_ablative} tullut viesti, valitse vastaus joka kuvaa parhaiten ensivaikutelmaasi, ja astu Fyysiseen internetiin viimeisestä painikkeesta."
-      },
-      "posttest": {
-        "title": "Tee lopullinen ratkaisu",
-        "text": "Käytä keräämiäsi todisteita selittääksesi varoitusmerkit ja päätä, kannattaako {friend_genitive} sulkea välilehti."
-      }
-    },
-    "pretest": {
-      "context": "Muodosta ensivaikutelmasi ennen kuin tutkimus alkaa.",
-      "prompts": [
-        "En tiedä, miten tunnistaa painostus tästä tarjouksesta.",
-        "En tiedä, mikä tekee vaikuttajasta tai sivusta luotettavan.",
-        "En tiedä, mitä epäilyjä minun pitäisi ottaa mukaan tutkimukseen."
-      ],
-      "items": [
-        "Huomaa laskuri, valtava alennus ja lupaus rajoitetusta tarjouksesta.",
-        "Kysy itseltäsi, riittävätkö vaikuttaja, kommentit ja viimeistelty sivu todistamaan tarjouksen turvalliseksi.",
-        "Pidä ensimmäiset huolesi mielessä. Edessä olevat kaupunginosat antavat todisteita niiden testaamiseen."
-      ]
     },
     "map": {
       "context": "Valitse avattu kaupunginosa ja seuraa todistepolkua.",
@@ -508,19 +443,6 @@ export default {
         "Kirkas asema on valmis tutkittavaksi; himmeä asema on vielä lukittu.",
         "Kaupunginosat on rakennettu ketjuksi, joten yhden suorittaminen avaa seuraavan.",
         "Tarkista reppusi jokaisen ratkaistun kaupunginosan jälkeen: uudet työkalut auttavat myöhemmissä pulmissa."
-      ]
-    },
-    "posttest": {
-      "context": "Käytä löytämääsi auttaaksesi ystävääsi lopullisessa ratkaisussa.",
-      "prompts": [
-        "En tiedä, miten erottaa oikeat todisteet suostuttelevasta koristelusta.",
-        "En tiedä, mitkä varoitusmerkit ovat tärkeimpiä.",
-        "En tiedä, miten selittää riski ennen valintaa."
-      ],
-      "items": [
-        "Erota keinotekoinen kiire aidosti hyvästä tarjouksesta.",
-        "Muista, ettei tuttu tekijä tai viimeistelty sivu ole todiste turvallisuudesta.",
-        "Käytä repussasi olevia todisteita selittääksesi riskin ennen valintaa."
       ]
     },
     "room": {
@@ -588,8 +510,8 @@ export default {
             ],
             "items": [
               "Valitse julkaisu klikkaamalla sitä, avaa sitten Reppu ja käytä Emojien purkukorttia. Paina kortilla julkaisun muistilapun jokaista emojia vastaavaa kirjainta järjestyksessä.",
-              "Lue jokainen kuvateksti: henkilökohtainen alennuskoodi tarkoittaa MAKSETTU, brändin “lähettämä” tuote tarkoittaa LAHJA, ja yhdessä brändin kanssa tehty tuote tarkoittaa YHTEISTYÖ.",
-              "MiraMoves on MAKSETTU, TechWithLeo on LAHJA ja ClaraSees on YHTEISTYÖ."
+              "Lue jokainen kuvateksti: henkilökohtainen alennuskoodi tarkoittaa {label_paid}, brändin “lähettämä” tuote tarkoittaa {label_gifted}, ja yhdessä brändin kanssa tehty tuote tarkoittaa {label_collab}.",
+              "MiraMoves on {label_paid}, TechWithLeo on {label_gifted} ja ClaraSees on {label_collab}."
             ]
           },
           "search": {
@@ -601,7 +523,7 @@ export default {
             "items": [
               "Vedä jokainen tuotekuva hakukoneeseen ja odota tuloksia. Leimaa sitten kuva sopivalla leimalla: Harhaanjohtava sisältö, Tekoälyn luoma tai Vahvistettu.",
               "Satoja halpoja tukkukopioita tarkoittaa, ettei tuote ole sitä, mitä väitetään. Tekoälytaidesivustot ja faktantarkistukset tarkoittavat, että kuva on tekoälyn luoma. Muutama virallinen kauppa samanlaisilla hinnoilla tarkoittaa, että tuote on aito.",
-              "Muki: Harhaanjohtava sisältö. NovaPad X: Tekoälyn luoma. Bluetooth-kaiutin: Vahvistettu. Paina sitten “Vahvista luokittelut”."
+              "Muki: Harhaanjohtava sisältö. {product}: Tekoälyn luoma. Bluetooth-kaiutin: Vahvistettu. Paina sitten “Vahvista luokittelut”."
             ]
           },
           "door": {
@@ -622,7 +544,7 @@ export default {
             "items": [
               "Koodi on piilotettu yhteen Repussasi olevista työkaluista. Avaa Datakooste ja lue se huolellisesti.",
               "Käy kooste läpi ylhäältä alas ja kirjoita muistiin jokainen lihavoitu numero. Niitä on kuusi.",
-              "Koodi on 274181."
+              "Koodi on {code_algorithmRoom}."
             ]
           },
           "engine": {
@@ -649,7 +571,7 @@ export default {
         "items": [
           "Avaa Reppu ja käytä Totuuslamppua. Odota, että se latautuu, ja liikuta sitten valokeilaa hitaasti tummien julisteiden yli.",
           "Valossa jokainen juliste näyttää mainoksen takana olevan totuuden. Jokaisessa on yksi punaisella korostettu kirjain: kirjoita se muistiin.",
-          "Lue neljä punaista kirjainta seinältä vasemmalta oikealle: ne muodostavat sanan ANSA. Kirjoita se ja avaa uloskäynti."
+          "Lue neljä punaista kirjainta seinältä vasemmalta oikealle: ne muodostavat sanan {ads_code}. Kirjoita se ja avaa uloskäynti."
         ]
       },
       "persuasion": {
@@ -662,7 +584,7 @@ export default {
         "items": [
           "Vedä jokainen tekniikkakehys julisteeseen, joka käyttää kyseistä kikkaa. Jos osut oikeaan, julisteen yksi kirjain ympyröidään.",
           "Lue jokainen otsikko: vain muutama tuote jäljellä on FOMO, miljoonat ostajat on Sosiaalinen todiste, mahdoton lupaus on Liioittelu, kuuluisa henkilö on Vaikuttajan suositus, syyllisyys perheestä on Tunteisiin vetoaminen ja laskuri on Kiire.",
-          "Lue kuusi ympyröityä kirjainta vasemmalta oikealle: ANSOJA. Klikkaa tietokonetta ja kirjoita se."
+          "Lue kuusi ympyröityä kirjainta vasemmalta oikealle: {persuasion_code}. Klikkaa tietokonetta ja kirjoita se."
         ]
       },
       "rouletteInvestigation": {
@@ -678,24 +600,6 @@ export default {
           "Molemmat pyörät ovat manipuloituja. MEGA SPIN pysähtyy aina kuponkiin, eikä KULTARYNTÄYS anna koskaan palkintoa. Valitse molemmille Manipuloitu ja lue selitykset."
         ]
       }
-    },
-    "end": {
-      "win": {
-        "context": "Onnistuit. Kertaa todisteet, jotka käänsivät päätöksen.",
-        "items": [
-          "Nimeä ne varoitusmerkit, joilla oli eniten merkitystä.",
-          "Tarkista jatkossakin verkko-osoitteet, kaupalliset merkinnät, kohdennus ja kiire",
-          "Tauko ennen ostamista on tehokas turvatyökalu."
-        ]
-      },
-      "lose": {
-        "context": "Aika loppui, mutta opetus on yhä voimassa.",
-        "items": [
-          "Kiire keskeyttää huolellisen ajattelun.",
-          "Laskuri ei tee tarjouksesta luotettavaa.",
-          "Pysähdy ja varmista asia riippumattomasta lähteestä."
-        ]
-      }
     }
   },
   "rooms": {
@@ -703,12 +607,8 @@ export default {
       "intro": "Reititin, jossa on kolme ovea. Jokainen on linkki, joka väittää olevansa kauppa. Sulje petolliset.",
       "solvedTitle": "Linkkikaupunginosa selvitetty · Emojien purkukortti saatu 🔑",
       "solvedText": "Estit kaikki väärennökset ja opit, mikä tekee URL-osoitteesta epäilyttävän. Kortti avaa merkinnät Vaikuttajabulevardilla.",
-      "routerBadge": "Risteys {current} / {total}",
       "peek": "🔍 Avaa ja kurkista sisään",
       "closeDoor": "✕ Sulje ovi",
-      "doorHelp": "Avaa ovi nähdäksesi sivuston · lue osoite · käytä “Estä”-painiketta sulkeaksesi petolliset",
-      "tapToBlock": "Napauta ovea estääksesi linkin · napauta uudelleen poistaaksesi eston",
-      "addressHint": "Lukko ja “https” tarkoittavat, että yhteys on yksityinen: EIVÄT sitä, että sivusto on luotettava.",
       "linkTip": "Linkki: sen todellisen turvallisuuden voi tarkistaa vasta avaamalla",
       "barNotSecure": "Ei suojattu",
       "barLookalike": "⚠ Samannäköisiä kirjaimia",
@@ -716,15 +616,10 @@ export default {
       "insecureConn": "Ei suojattu: salaamaton http-yhteys",
       "blockThis": "🔒 Estä tämä linkki",
       "unblock": "↺ Poista esto",
-      "inspect": "Tutki osoite ja esikatselu.",
-      "realStore": "↧ oikea kauppa",
       "blocked": "ESTETTY",
-      "hint": "Muista: estä väärennökset ja jätä se yksi oikea ovi auki.",
       "nextRouter": "Siirry seuraavaan risteykseen→",
       "finalRouter": "Siirry seuraavaan risteykseen→",
       "reviewTitle": "Miksi juuri nuo ovet?",
-      "errStillOpenOld": "Ainakin yksi petollinen linkki on yhä auki. Estä kaikki väärennökset ennen jatkamista.",
-      "errBlockedSafeOld": "Osa estetyistä ovista on vääriä. Estä ne kaksi petollista linkkiä jatkaaksesi.",
       "justifyLeadLabel": "Miksi lukitsit nuo ovet?",
       "justifyLead": "Klikkaa varoitusmerkkejä",
       "justifyErrWrong": "HTTPS, lukko tai tutulta näyttävä nimi eivät sellaisenaan ole varoitusmerkkejä, mutta mikään niistä ei todista sivustoa turvalliseksi. Tuttu nimi voi kätkeä kirjoitusvirheen tai samannäköisen kirjaimen: tarkista koko verkkotunnus juuri näiden erojen varalta.",
@@ -734,16 +629,11 @@ export default {
       "errStillOpen": "Estetyt linkit{plural}: {count}. Estä ne kaksi petollista linkkiä jatkaaksesi.",
       "submitReasoning": "Lähetä perustelu",
       "preview": {
-        "newArrivals": "UUTUUDET",
-        "storeCaption": "Vaivatonta tyyliä joka päivä.",
-        "megaSale": "⚠ MEGA-ALE: VAIN TÄNÄÄN! ⚠",
-        "shopNow": "OSTA HETI!",
         "shopBar": "DISCOUNT SHOPZ ▤",
         "limited": "⚠ RAJOITETTU AIKA!!! ⚠"
       },
       "rounds": [
         {
-          "category": "Yleiset päätteet",
           "prompt": "Yksi on oikea kauppa. Muut piilottavat todellisen verkkotunnuksensa tutulta näyttävän nimen taakse: lue koko osoite.",
           "notes": {
             "a": "Aito verkkotunnus: lunawear.com",
@@ -752,7 +642,6 @@ export default {
           }
         },
         {
-          "category": "HTTP vai HTTPS",
           "prompt": "Katso jokaisen osoitteen aivan alkua. Mikä yhteys on oikeasti suojattu?",
           "notes": {
             "a": "https:// → salattu yhteys ja oikea kauppa.",
@@ -761,7 +650,6 @@ export default {
           }
         },
         {
-          "category": "Kalasteluyritykset",
           "prompt": "Nämä näyttävät lähes samalta kuin oikea kauppa. Tutki ne merkki merkiltä.",
           "notes": {
             "a": "Aito magnumshop.com.",
@@ -792,13 +680,10 @@ export default {
         "brand": "LUNA WEARS"
       },
       "lunaAd3": {
-        "headline": "Nova-tabletti",
         "headlineSecond": "Pikatarjous!!",
-        "oldPrice": "€600",
-        "discount": "€49",
         "text": "Kiirehdi! Tarjous päättyy pian.",
         "cta": "OSTA NYT!!",
-        "timePressure": "Vain 40 min jäljellä!!"
+        "timePressure": "Vain {minutes} min jäljellä!!"
       },
       "shoesAd1": {
         "headline": "AIVAN UUDET LENKKARIT",
@@ -809,7 +694,6 @@ export default {
       "shoesAd2": {
         "headline": "Riko sääntöjä.",
         "headlineSecond": "Ole oma itsesi.",
-        "text": "Erikoishinnat 1. viikolla",
         "cta": "Älä jää paitsi, hanki omasi nyt",
         "brand": "THE SHOE FACTORY"
       },
@@ -866,7 +750,7 @@ export default {
           "title": "Voitit alennuskupongin!",
           "coupon": "-50 %"
         },
-        "retryBait": "”Ei palkintoa tällä kertaa! Jatka pyöräyttämistä: seuraava yritys voi olla se iso voitto!”",
+        "retryBait": "”{result} tällä kertaa! Jatka pyöräyttämistä: seuraava yritys voi olla se iso voitto!”",
         "wheels": {
           "w1": {
             "name": "MEGA SPIN",
@@ -896,7 +780,7 @@ export default {
               "Ei palkintoa"
             ],
             "rules": "Voita puhelin, kannettava tai jopa 100 €: pyöräytä!",
-            "feedback": "Tämä onnenpyörä oli viritetty pysähtymään aina kohtaan ”Ei palkintoa”. Sen isoja palkintoja ei voi koskaan voittaa: ne ovat siinä vain, jotta jatkaisit pyörittämistä. Joka kerta tuntuu, että voitto oli lähellä ja seuraavalla kerralla onnistaa, joten yrität uudelleen. Sillä välin menetät aikaasi ja huomiotasi, ja kauppa saa lisää aikaa näyttää sinulle tarjouksiaan."
+            "feedback": "Tämä onnenpyörä oli viritetty pysähtymään aina kohtaan ”{result}”. Sen isoja palkintoja ei voi koskaan voittaa: ne ovat siinä vain, jotta jatkaisit pyörittämistä. Joka kerta tuntuu, että voitto oli lähellä ja seuraavalla kerralla onnistaa, joten yrität uudelleen. Sillä välin menetät aikaasi ja huomiotasi, ja kauppa saa lisää aikaa näyttää sinulle tarjouksiaan."
           }
         },
         "debugSkip": "Ohita onnenpyörät (debug)"
@@ -914,29 +798,16 @@ export default {
       "evidenceLabel": "Julkaisut piilottivat maksettuja mainoksia, ja tuotekuva oli tekoälyn luoma ilman yhtään aitoa osumaa.",
       "stage1": {
         "howToSpot": "Mistä tiedän, minkä tyyppistä julkaisua katselen?",
-        "badge": "Vaihe 1 / 2",
-        "tag": "Sisällön merkitseminen",
         "prompt": "Kiinnitä oikealla merkinnällä varustettu tarralappu jokaiseen julkaisuun.",
-        "openDecoder": "🔑 Avaa koodinpurkukortti",
         "verified": "Vahvistettu",
         "viewPublication": "Katso julkaisu",
         "followersSuffix": "seuraajaa",
-        "cluesTitle": "Vihjeet kaupallisuudesta",
-        "decodeMe": "pura minut →",
-        "trayTitle": "Vedä merkintä jokaiseen julkaisuun",
-        "dropPlaceholder": "pudota merkintä",
-        "correct": "✓ {label}",
         "wrong": "✗ väärä merkintä",
-        "learnLabel": "Miksi sillä on väliä:",
-        "learn": "kaupallinen sisältö on merkittävä selvästi. #mainos, lahjaksi saatu tuote, kumppanuuslinkki tai alennuskoodi kertovat kaikki mainonnasta: myös silloin kun se on puettu henkilökohtaiseksi suositukseksi.",
-        "hint": "Napauta tai vedä merkintää ja pudota se sitä vastaavaan julkaisuun.",
         "commentsTitle": "Kommentit",
         "commentCount": "{count} kommenttia",
         "likeComment": "Tykkää käyttäjän {name} kommentista",
         "checkPlacement": "Tarkista merkinnät",
-        "wrongPlacement": "Osa merkinnöistä on väärässä julkaisussa. Siirrä niitä ja tarkista uudelleen.",
-        "selectPost": "Valitse julkaisu",
-        "answerProgress": "{count} / {total}"
+        "wrongPlacement": "Osa merkinnöistä on väärässä julkaisussa. Siirrä niitä ja tarkista uudelleen."
       },
       "stage1Done": {
         "title": "Piilotetut sopimukset paljastettu!",
@@ -981,11 +852,6 @@ export default {
               "username": "gymtom",
               "text": "Just tilasin sun koodilla!"
             }
-          ],
-          "clues": [
-            "Alennuskoodi “MIRA20” kuvatekstissä",
-            "Kumppanuuslinkki biossa",
-            "Pitkäaikainen maksettu brändilähettiläs"
           ]
         },
         {
@@ -1014,11 +880,6 @@ export default {
               "username": "setupqueen",
               "text": "Vertaa niitä vanhoihin kuulokkeisiisi!"
             }
-          ],
-          "clues": [
-            "Merkitsi brändin luovaksi kumppaniksi",
-            "Suunnittelivat maun yhdessä",
-            "“#mainos” → tekivät julkaisun yhdessä"
           ]
         },
         {
@@ -1047,34 +908,21 @@ export default {
               "username": "gymtom",
               "text": "Venaa, just tilasin sen toisen jutun. Voinko yhdistää? Lol"
             }
-          ],
-          "clues": [
-            "Sai tuotteen ilmaiseksi",
-            "Ei maksua, ei alennuskoodia",
-            "“lahja”-merkintä kulmassa"
           ]
         }
       ],
       "stage2": {
-        "stage1Cleared": "Vaihe 1 selvitetty ✓",
-        "badge": "Vaihe 2 / 2",
-        "tag": "Tuotteen aitous",
         "prompt": "Tee käänteinen kuvahaku jokaisesta kuvasta ja luokittele sitten alla olevilla leimoilla, mitä se oikeasti on.",
-        "runSearch": "🔍 Tee käänteinen kuvahaku",
         "engineBar": "reverse-image-search.io",
         "engineDrop": "Vedä tuotekuva tähän tehdäksesi käänteisen haun",
         "trayLabel": "Tallentamasi tuotekuvat",
         "classifyPrompt": "Eli tämä tuote on…",
         "searching": "Haetaan verkosta",
         "matchesTitle": "Löydetyt osumat",
-        "resultTitle": "Hakutulos",
         "errRunAll": "Tee käänteinen kuvahaku jokaisesta tuotteesta ennen luokittelua.",
         "errClassifyAll": "Luokittele ensin kaikki kolme tuotetta.",
         "classifyCount": "Luokitellut tuotteet: {count} / {total}",
         "errWrong": "Yksi tai useampi luokittelu on väärin. Lue uudelleen, mitä kukin haku palautti.",
-        "learnLabel": "Oikea työkalu, oikea tapa:",
-        "learn": "käänteinen kuvahaku kertoo, onko ”käsintehdyn”, ”ainutlaatuisen” tai ”aidon” tuotteen kuva oikeasti varastettu, massatuotettu kymmenissä dropshipping-kaupoissa tai tekoälyn luoma. Jos osumia ei löydy lainkaan, kuva voi olla väärennös.",
-        "hint": "Hae ensin, luokittele sitten kaikki kolme.",
         "confirm": "Vahvista luokittelut →",
         "lookFirst": "Katso ensin tulokset tehdäksesi päätöksen.",
         "scrollDown": "Vieritä alas",
@@ -1092,15 +940,8 @@ export default {
         "title": "Mainoksen lisäksi: entä itse tuote?",
         "body": "Onko tuote sitä, mitä väitetään? Käänteinen kuvahaku auttaa tarkistamaan: haet kuvalla, ja se löytää juuri sen kuvan tai samankaltaisia verkosta, jolloin voit varmistaa onko kuva oikeasti sitä mitä myyjä väittää.",
         "instructions": "Tee ensin käänteinen kuvahaku. Arvioi sitten tulosten perusteella tuotteen aitous.",
-        "useShop": "Ihastuitko johonkin vaatteeseen julkaisussa? Tee käänteinen kuvahaku löytääksesi, mistä sen oikeasti voi ostaa.",
-        "useVerify": "Etkö ole varma, onko vaikuttajan tuote aito? Tee käänteinen haku nähdäksesi, onko se oikeasti ainutlaatuinen: vai sama massatuote jota kaikki myyvät.",
-        "searchLabel": "käänteinen kuvahaku",
         "searching": "Haetaan verkosta…",
         "dragHint": "↓ Vedä myyjän kuva käänteiseen kuvahakuun",
-        "queryCaption": "Myyjä sanoo: ”ainutlaatuinen käsintehty takki” · 180 €",
-        "resultsLabel": "Sama kuva löytyi täältä:",
-        "takeawayLabel": "Koukku:",
-        "takeaway": "Tuo ”ainutlaatuinen käsintehty” takki on sama massatuote, jota myydään 9–14 eurolla kymmenissä dropshipping-kaupoissa. Kuva paljasti sen.",
         "continue": "Kokeile nyt itse →"
       },
       "products": [
@@ -1146,7 +987,7 @@ export default {
           "hint": "Tuote on massatuotettu ja myydään käsintehtynä."
         },
         {
-          "name": "NovaPad X -mainoskuva",
+          "name": "{product} -mainoskuva",
           "art": {
             "price": "49€",
             "urgency": "Kiirehdi! Tarjous päättyy pian!",
@@ -1156,7 +997,7 @@ export default {
           "matches": [
             {
               "site": "fullfact.org",
-              "title": "NovaPad X: onko tämä viraali tablettitarjous liian hyvä ollakseen totta?"
+              "title": "{product}: onko tämä viraali tablettitarjous liian hyvä ollakseen totta?"
             },
             {
               "site": "promptgallery.art",
@@ -1164,11 +1005,11 @@ export default {
             },
             {
               "site": "fakedetector-ads-news.org",
-              "title": "SE ON VÄÄRENNÖS! - Varo NovaPad X:ää, jota LunaWears muka sponsoroi"
+              "title": "SE ON VÄÄRENNÖS! - Varo tuotetta {product}, jota LunaWears muka sponsoroi"
             },
             {
               "site": "lunawear.com-official.shop/",
-              "title": "Rajoitettu tarjous - NovaPad LunaWearsin sponsoroimana vain 49 €"
+              "title": "Rajoitettu tarjous - {product} LunaWearsin sponsoroimana vain {price_now}"
             },
             {
               "site": "mediamarket.shop",
@@ -1222,8 +1063,6 @@ export default {
       },
       "decoder": {
         "title": "🔑 Emojien koodinpurkukortti",
-        "noCard": "Normaalisti olisit ansainnut tämän kortin jo Linkkikaupunginosassa: tässä se joka tapauksessa on.",
-        "help": "Yhdistä jokainen muistilapun emoji sen kirjaimeen lukeaksesi piilotetun merkinnän.",
         "noSelection": "Ei valittua julkaisua",
         "erase": "Poista viimeinen kirjain"
       },
@@ -1246,12 +1085,9 @@ export default {
       "evidence": "Mainoksen valitsi algoritmi {friend_genitive} iän, kiinnostusten ja epävarmuuksien perusteella.",
       "unlock": {
         "badge": "PÄÄSY · Algoritmin valvomo",
-        "prompt": "Syötä kuusinumeroinen koodi.",
-        "error": "Pääsy evätty: koodi on väärä.",
-        "submit": "Avaa →"
+        "prompt": "Syötä kuusinumeroinen koodi."
       },
       "choice": {
-        "badge": "Järjestelmän kysymys · yksityisyyden vaihtokauppa",
         "prompt": "Minkä tulevaisuuden valitset?",
         "optionATag": "Vaihtoehto A",
         "optionABefore": "Näet",
@@ -1270,28 +1106,23 @@ export default {
       },
       "equations": {
         "feedbackTitle": "Yhtälö ratkaistu: miksi juuri tämä mainos?",
-        "badge": "Kohdennusmoottori · ratkaise jokainen yhtälö",
         "prompt": "Täytä puuttuva kohta saadaksesi kunkin henkilön mainoksen valmiiksi.",
         "adTitle": "Mainos",
         "adFlag": "MAINOS NÄYTETTYNÄ",
         "slotPlaceholder": "pudota palanen",
-        "stepBadge": "Yhtälö {n} / {total}",
         "profileBadge": "Profiili valmis",
         "dragHint": "Vedä puuttuva tekijä yhtälöön: se, joka sopii juuri tähän henkilöön.",
         "wrongHint": "Tuo tekijä ei sovi tähän henkilöön. Katso, mitä mainos oikeasti myy.",
-        "navTerminal": "Mainospääte",
         "terminalTitle": "MAINOSTEN TULOSTUSPÄÄTE",
         "profileTitle": "▚ PROFIILI KOOTTU ▚",
         "profileP1": "Moottori ristiinvertasi",
         "profileB1": "{friend_genitive} iän",
         "profileP2": "(teini-ikäinen),",
         "profileB2": "kiinnostukset",
-        "profileP3": "(pelaaminen, uusi teknologia ja NovaPad X -haut) ja",
+        "profileP3": "(pelaaminen, uusi teknologia ja {product} -haut) ja",
         "profileB3": "epävarmuudet",
-        "profileP4": "(halu kuulua joukkoon, pelko menettää tarjous). Ulos tuli täydellisesti kohdennettu mainos: juuri se NovaPad X:n ”-90 %” -tarjous. Ei ollut sattumaa, että {friend} näki sen.",
+        "profileP4": "(halu kuulua joukkoon, pelko menettää tarjous). Ulos tuli täydellisesti kohdennettu mainos: juuri se tuotteen {product} ”-90 %” -tarjous. Ei ollut sattumaa, että {friend} näki sen.",
         "logEvidence": "Kirjaa tämä todiste ✓",
-        "finalLessonTitle": "Mitä opit",
-        "finalLesson": "Personoidut mainokset yhdistävät toimintasi, kiinnostuksesi ja epävarmuutesi kohdistaakseen juuri sinuun.",
         "nextBtn": "Seuraava yhtälö →",
         "lastBtn": "Katso {friend_genitive} profiili →"
       },
@@ -1369,11 +1200,11 @@ export default {
             "result": "KIINNOSTUNUT"
           },
           {
-            "text": "Hän pysyi tuotesivulla 2 minuuttia.",
+            "text": "Hän pysyi tuotesivulla {door_digit_1} min.",
             "result": "KIINNOSTUNUT"
           },
           {
-            "text": "Hän näki 7 uutta arvostelua.",
+            "text": "Nähtyjä uusia arvosteluja: {door_digit_2}.",
             "result": "KIINNOSTUNUT"
           },
           {
@@ -1385,15 +1216,15 @@ export default {
             "result": "PERUUTUMINEN"
           },
           {
-            "text": "Käyttäjä selaa 4 minuuttia.",
+            "text": "Käyttäjä selaa {door_digit_3} min.",
             "result": "ETSII LISÄÄ"
           },
           {
-            "text": "Lisäsi 1 tuotteen ostoskoriin.",
+            "text": "Ostoskoriin lisättyjä tuotteita: {door_digit_4}.",
             "result": "KIINNOSTUKSEN MERKKI"
           },
           {
-            "text": "Hän vietti samalla sivulla 8 minuuttia.",
+            "text": "Hän vietti samalla sivulla {door_digit_5} min.",
             "result": "EPÄRÖINTI"
           },
           {
@@ -1401,13 +1232,12 @@ export default {
             "result": "KONVERSIO"
           },
           {
-            "text": "Hän osti 1 tuotteen.",
+            "text": "Ostettuja tuotteita: {door_digit_6}.",
             "result": "OSTOS"
           }
         ]
       },
       "door": {
-        "badge": "Valvomo · Sinetöity",
         "prompt": "Algoritmien valvomo on lukittu. Etsi kuusi numeroa ja syötä koodi näppäimistöllä.",
         "action": "Käytä näppäimistöä →"
       }
@@ -1416,28 +1246,12 @@ export default {
       "intro": "Neonvalaistu huoltotunneli, jonka seinillä on neljä hehkuvaa mainosjulistetta. Ne näyttävät anteliailta. Ne eivät ole.",
       "solvedTitle": "Käytävä selvitetty: luit pienen präntin",
       "solvedText": "Nämä mainokset pyrkivät kaappaamaan huomiosi lupauksilla ilmaisesta tavarasta, helposta rikastumisesta, välittömästä vaarasta... Suhtaudu varauksella kaikkeen, mikä herättää sinussa voimakkaan tunnereaktion!",
-      "pickup": "Poimit Totuuslampun 🔦",
-      "torchCharging": "🔦 Latautuu…",
-      "torchOn": "🔦 Lamppu PÄÄLLÄ",
-      "torchOff": "🔦 Totuuslamppu",
-      "hintCharging": "Halpa taskulamppu herää välkkyen: syöttimainokset rakastavat aikasi haaskaamista…",
-      "hintOn": "Pyyhkäise valokeilalla pimeää seinää: jokainen juliste syttyy ja paljastaa totuuden.",
-      "hintOff": "Sytytä se ja pyyhkäise sitten valokeilalla julisteita paljastaaksesi, mitä ne oikeasti sanovat.",
       "glossyCta": "NAPAUTA JA LUNASTA →",
       "fineprint": "* ehdot voimassa",
-      "truthTag": "TOTUUS",
-      "codeFragment": "piilotettu kirjain:",
-      "shineRevealed": "✓ Paljastettu",
-      "shineReady": "🔦 Valaise tähän",
-      "shineOff": "Sytytä ensin lamppu",
-      "codeAssembled": "PÄÄSYKOODI koottu:",
-      "codeLetters": "A-N-S-A",
       "exitLabel": "Syötä 4-kirjaiminen koodi avataksesi uloskäynnin",
       "exitPlaceholder": "????",
       "exitButton": "Avaa uloskäynti →",
       "errCode": "Tuo ei ole koodi. Valaise kaikki neljä julistetta ja lue pieneen tekstiin piilotetut kirjaimet.",
-      "learnLabel": "Lue pienellä kirjoitettu teksti.",
-      "learn": "Mainokset, jotka huutavat ”ilmainen”, ”voitit” tai ”0 € tänään”, piilottavat todellisen hinnan yleensä pienellä tekstillä alareunaan: lue aina, mihin olet oikeasti sitoutumassa ennen kuin napautat.",
       "evidence": "”Ilmaisen kokeilun” mainoksen takana oli piilotettu 59 €/kk automaattisesti uusiutuva tilaus.",
       "posters": [
         {
@@ -1476,22 +1290,11 @@ export default {
     },
     "persuasion": {
       "intro": "Galleria kiiltäviä mainoksia. Jokainen nojaa yhteen suostuttelun keinoon: nimeä se kehystämällä juliste.",
-      "solvedTitle": "Suostuttelulaboratorio selvitetty: salasana ANSOJA",
+      "solvedTitle": "Suostuttelulaboratorio selvitetty: salasana {persuasion_code}",
       "solvedText": "Heti kun osaat nimetä kikan – FOMO, kiire, lainattu julkkis – se lakkaa tehoamasta sinuun. Siinä on koko puolustus.",
-      "learn": {
-        "lead": "Tunnista kikka.",
-        "body": "Mainokset suostuttelevat nimetyillä keinoilla: FOMO (pelko jäädä paitsi), sosiaalinen todiste (”kaikki ostavat sen”), liioittelu, vaikuttajan suositus, tunteisiin vetoaminen ja kiire. Oikeat kampanjat pinoavat usein useita näistä päällekkäin ohittaakseen harkintasi."
-      },
-      "trayLabel": "KEINOKEHYKSET",
       "hints": {
-        "start": "Vedä ja pudota jokainen keinokehys sitä vastaavan julisteen päälle.",
-        "allDone": "Kaikki kuusi kehystetty: kirjaimet muodostavat salasanan. Klikkaa tietokonetta kirjoittaaksesi sen.",
-        "correct": "Oikein!",
-        "wrong": "Tuo keino ei sovi tähän mainokseen. Kehys palautettu: kokeile toista.",
-        "wrongSpecific": "Ei aivan. Katso uudelleen: {clue}"
+        "start": "Vedä ja pudota jokainen keinokehys sitä vastaavan julisteen päälle."
       },
-      "dragHint": "Vedä sen julisteen päälle",
-      "count": "Kehystetty {matched} / {total}",
       "posters": [
         {
           "headline": "VAIN 3 JÄLJELLÄ VARASTOSSA!",
@@ -1532,20 +1335,14 @@ export default {
         "emotional": "Tunteisiin vetoaminen",
         "urgency": "Kiire"
       },
-      "passwordLearn": {
-        "lead": "Nimetty ja riisuttu aseista.",
-        "body": "Kuusi julistetta, kuusi kikkaa. Niiden piilottamat kirjaimet vasemmalta oikealle luettuna ovat uloskäynnin salasana: todiste siitä, että näit jokaisen läpi."
-      },
       "openComputer": "Käytä tietokonetta →",
       "closeComputer": "Sulje näyttö",
       "termBar": "SUOSTUTTELULABORATORIO · ULOSKÄYNTIPÄÄTE",
-      "termPrompt": "> Syötä paljastetuista kirjaimista muodostuva salasana:",
       "termLocked": "Kehystä kaikki kuusi julistetta paljastaaksesi salasanan kirjaimet.",
       "termPlaceholder": "kirjoita salasana",
       "termInputLabel": "Uloskäynnin salasana",
       "unlock": "Avaa →",
       "pwError": "Pääsy evätty. Lue hehkuvat kirjaimet julisteiden järjestyksessä ja yritä uudelleen.",
-      "hiddenLetter": "piilotettu kirjain {letter}",
       "evidence": "Jokainen juliste käytti nimettyä suostuttelukeinoa: FOMO, sosiaalinen todistelu, kiire ja muita.",
       "info": {
         "button": "Suostuttelutekniikat",
